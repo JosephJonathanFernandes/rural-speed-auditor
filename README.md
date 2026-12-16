@@ -24,7 +24,7 @@ V_safe = sqrt(127 * R * (e + f))      [V in km/h, R in m]
 ```
 
 - `R` — horizontal curve radius (m), from a 3-point circumcircle across smoothed,
-  20 m-resampled centreline points (±60 m chords): `R = abc / (4·Area)`
+  20 m-resampled centreline points (80 m sliding chord, p[i−2]/p[i]/p[i+2]): `R = abc / (4·Area)`
 - `e = 0.07` — superelevation (plain/rolling terrain, IRC:73 design value)
 - `f = 0.15` — coefficient of lateral friction (plain/rolling)
 - `V_safe` capped at the assumed upstream operating speed (NH 80 / SH 70 km/h, or OSM
@@ -35,9 +35,11 @@ V_upstream > 65 km/h within 250 m of a village/school with no `maxspeed`/`traffi
 tag. Flags within 150 m cluster into one **Audit Site**, ranked by a transparent Risk Score
 (ΔV 45 pts + tightness 25 + settlement proximity 20 + missing safety tags 10).
 
-**Smoothing:** OSM node jitter is filtered by dropping <5 m duplicate nodes, resampling at
-20 m, then Gaussian smoothing (σ = 1.5 samples ≈ 30 m, window 7 ≈ 140 m) plus a median-of-3
-filter on the radius series. Tight sustained curves survive; single-node spikes don't.
+**Smoothing:** OSM node jitter is filtered by dropping <5 m duplicate nodes, then
+centripetal Catmull-Rom interpolation through the sparse (~55 m) OSM nodes resampled at
+20 m, Gaussian moving-average (σ = 1.5 samples ≈ 30 m, window 7 ≈ 140 m) plus a median-of-5
+filter on the radius series and a >120° junction-cusp guard. Tight sustained curves survive;
+single-node spikes and interchange artefacts don't.
 
 ## Quick start (Windows/Linux, <1 minute)
 ```bash
@@ -81,6 +83,7 @@ as a junction cusp, not a curve. The Folium map simplifies geometry (Douglas–P
 |---|---|
 | `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS, Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, countermeasures, cost in ₹ |
 | `corridor_audit_map.html` | Interactive Folium map: highway, colour-coded speed profile (green/orange/red), clickable site markers with physics + cost |
+| `corridor_audit.kml` | Google Earth / field-app export: colour-coded placemarks with physics, CMF and cost |
 | `limitations_and_validation.md` | Auto-generated data-quality report for the run |
 
 **Countermeasure packages (indicative PWD SoR, ±30%):** High (ΔV ≥ 35 or tight curve near
@@ -94,17 +97,41 @@ audit.py                  CLI (argparse)
 src/fetch_osm.py          Overpass query + local cache + offline fallback
 src/geometry_physics.py   resample / smooth / radius / IRC:73 speed / hazard flags
 src/intervention_planner.py  150 m clustering, risk score, severity, costing
-src/map_renderer.py       CSV/JSON, Folium map, limitations report
+src/map_renderer.py       CSV/JSON, Folium map, KML export, limitations report
+src/elevation.py          cached elevation fetch (Open-Meteo/Open-Elevation) + grade lookup
 tests/test_physics.py     radius math, IRC formula, jitter, village flag, severity
-data/sample_corridor.json committed Overpass cache (offline reproducibility)
+tests/test_upgrades.py    grade SSD, carriageway dedup, junction flag, budget, KML, CMF
+data/sample_corridor.json + data/corridor_rural_sh.json  committed Overpass caches (offline)
+docs/spotcheck/           annotated satellite mosaics for ground-truth verification
 ```
 Dependencies are intentionally minimal (`requests`, `folium`, `pytest`) — no GDAL/GeoPandas.
 
+## Ground-truth spot-check (16 Dec 2026)
+Satellite-imagery verification of the top-ranked sites (Google Maps satellite for the first
+two; annotated Esri World Imagery mosaics with site crosshair in `docs/spotcheck/` for the rest):
+
+| Site | Model flag | Satellite verdict |
+|---|---|---|
+| SH-65 RSH-001 (20.437478, 85.433189) | Medium curve, R=80.9 m, ΔV 22.5 | **Confirmed school approach** — SH-65 through Maniabandha; Maniabandha High School + Police Station front the road (Google satellite) |
+| SH-65 RSH-002 (20.402591, 85.262305) | Village entry at Hajari Behera M.E. School | **Confirmed school approach** — Raj Padmanabhan Central Primary School + R.N.S. High School + Panchayat Office on SH-65 at Beliapal (Google satellite) |
+| SH-65 RSH-003 (20.429329, 85.164030) | Village entry, Gopalpur, grade −4.0% | **Confirmed** — crosshair on SH-65 bend at Gopalpur village edge (`docs/spotcheck/sh65_rsh003_gopalpur_mosaic.png`) |
+| SH-65 RSH-004 (20.414605, 85.214896) | Village entry, Kuranja | **Confirmed** — crosshair on SH-65 through dense Kuranja frontage (`docs/spotcheck/sh65_rsh004_kuranja_mosaic.png`) |
+| SH-65 RSH-005 (20.421786, 85.187429) | Village entry at Siaria High School | **Confirmed** — crosshair on SH-65 bend immediately NE of Siaria village cluster (`docs/spotcheck/sh65_rsh005_siaria_mosaic.png`) |
+| NH-55 RSH-001 (20.600579, 85.642314) | Medium curve, R=86.6 m, ΔV 30.8 | **Confirmed open-road curve** — crosshair on visibly bending divided NH-55, no settlement at site (`docs/spotcheck/nh55_rsh001_openroad_mosaic.png`) |
+
+No OSM-geometry artefacts among the top sites checked; the one junction artefact found in
+development (Dhenkanal, R=14.6 m) is demoted to `needs_junction_review` by design.
+
 ## Data credits
-Highway/settlement geometry: © OpenStreetMap contributors, ODbL
-(https://www.openstreetmap.org/copyright). Design physics: IRC:73-1980, *Geometric Design
-of Rural (Non-Urban) Roads*, Indian Roads Congress. Costs are indicative schedule-of-rates
-magnitudes for PoC triage, not tender estimates.
+- Highway/settlement geometry: © OpenStreetMap contributors, ODbL
+  (https://www.openstreetmap.org/copyright), fetched via the Overpass API and cached offline.
+- Elevation: Open-Meteo Elevation API (https://open-meteo.com/en/docs/elevation-api), backed
+  by SRTM elevation data; Open-Elevation (SRTM) as fallback. Cached in `data/elevation_*.json`.
+- Design physics: IRC:73-1980, *Geometric Design of Rural (Non-Urban) Roads*, Indian Roads Congress.
+- Crash Modification Factors: FHWA Crash Modification Factors Clearinghouse
+  (https://www.cmfclearinghouse.org) and iRAP road safety guidance (https://irap.org).
+- Spot-check imagery: Google Maps satellite (2026) and Esri World Imagery mosaics in `docs/spotcheck/`.
+- Costs are indicative schedule-of-rates magnitudes for PoC triage, not tender estimates.
 
 ## Failure Modes & Limitations (honest list)
 - **OSM jitter/missing geometry:** 5–15 m node errors can create or hide curves; very tight
