@@ -1,0 +1,3 @@
+# Generated audit artifacts: exclude from GitHub language statistics
+output/** linguist-generated=true
+data/*.json linguist-generated=true
