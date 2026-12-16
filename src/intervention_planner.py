@@ -15,12 +15,25 @@ PACKAGES = {
         "cost_low": 75000, "cost_high": 120000,
         "cmf_reduction_pct_low": 16, "cmf_reduction_pct_high": 25,
         "cmf_source": "FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)",
+        "irc_codes": "IRC:67-2022 (warning/chevron boards & delineation); IRC:99-2018 (rumble strips, markings, road studs)",
+        "boq_items": [
+            {"item": "Advance warning sign boards", "unit": "no", "qty": 2, "rate_inr": 6500},
+            {"item": "Chevron alignment sign boards", "unit": "no", "qty": 6, "rate_inr": 5500},
+            {"item": "Thermoplastic rumble strips", "unit": "m", "qty": 120, "rate_inr": 250},
+            {"item": "Solar road studs", "unit": "no", "qty": 44, "rate_inr": 500},
+        ],
     },
     "Medium": {
         "countermeasures": "Advance curve warning signs + Chevron boards + Speed limit signage",
         "cost_low": 40000, "cost_high": 65000,
         "cmf_reduction_pct_low": 10, "cmf_reduction_pct_high": 18,
         "cmf_source": "FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)",
+        "irc_codes": "IRC:67-2022 (advance curve warning & speed-limit signs, chevron boards)",
+        "boq_items": [
+            {"item": "Advance curve warning sign boards", "unit": "no", "qty": 2, "rate_inr": 5000},
+            {"item": "Chevron alignment sign boards", "unit": "no", "qty": 4, "rate_inr": 5000},
+            {"item": "Speed limit sign boards", "unit": "no", "qty": 4, "rate_inr": 5500},
+        ],
     },
     "Village Entry Transition": {
         "countermeasures": ("Rumble strips + Gateway speed signage + "
@@ -28,6 +41,12 @@ PACKAGES = {
         "cost_low": 50000, "cost_high": 85000,
         "cmf_reduction_pct_low": 15, "cmf_reduction_pct_high": 22,
         "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+        "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+        "boq_items": [
+            {"item": "Gateway speed sign boards", "unit": "no", "qty": 2, "rate_inr": 8000},
+            {"item": "Thermoplastic rumble strips", "unit": "m", "qty": 80, "rate_inr": 250},
+            {"item": "Zebra / school-zone thermoplastic markings", "unit": "m2", "qty": 32, "rate_inr": 1000},
+        ],
     },
 }
 CLUSTER_RADIUS_M = 150.0
@@ -143,6 +162,8 @@ def build_sites(hazards, junction_points=None):
             "cmf_reduction_pct_high": pkg["cmf_reduction_pct_high"],
             "cmf_reduction_pct_mid": cmf_mid,
             "cmf_source": pkg["cmf_source"],
+            "irc_codes": pkg.get("irc_codes", ""),
+            "boq_items": pkg.get("boq_items", []),
             # expected risk-score points removed per INR lakh spent (priority metric)
             "risk_reduction_per_lakh": round(rscore * (cmf_mid / 100.0) / (cost_mid / 100000.0), 2),
             "within_budget": False,

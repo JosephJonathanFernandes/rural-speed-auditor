@@ -59,8 +59,15 @@ wet/monsoon drops lateral friction f 0.15→0.10 and SSD friction 0.35→0.25;
 if absent), `--output-dir output`.
 
 Multi-corridor presets (`--corridor`): `nh55_dhenkanal_angul` (divided NH-55 baseline,
-`data/sample_corridor.json`) and `rural_sh_nayagarh` (undivided 2-lane SH-65, Nayagarh,
-`data/corridor_rural_sh.json`); `--corridor all` runs both with a side-by-side summary.
+`data/sample_corridor.json`), `rural_sh_nayagarh` (undivided 2-lane SH-65, Nayagarh,
+`data/corridor_rural_sh.json`) and `ghat_nh26_koraput` (hilly NH-26 Koraput–Jeypore ghat,
+594–935 m elevation, `data/corridor_ghat_koraput.json`); `--corridor all` runs all three
+with a side-by-side summary. Every countermeasure is tagged with IRC codes
+(IRC:67-2022 signs/delineation; IRC:99-2018 rumble strips/markings) and an itemized BoQ.
+`output/pwd_audit_brief.html` is a print-to-PDF PWD field dossier (summary, BoQ, per-site
+inspection checkboxes, Maps links). `--validate` (default on) scores flagged sites against
+`data/ground_truth_spotcheck.csv` (15 satellite-inspected sites: NH-55 precision 80% —
+4/5 confirmed, 1 junction artefact correctly demoted; SH-65 100% — 10/10 confirmed).
 Elevation (`src/elevation.py`, Open-Meteo/Open-Elevation, cached in `data/elevation_*.json`)
 gives grade-adjusted SSD `0.278·V·2.5 + V²/(254·(f+G))` and `downhill_curve_flag`
 (approach grade ≤ −4% into a ΔV≥20 curve, +10 risk). Sites carry CMF crash-reduction
@@ -84,6 +91,7 @@ as a junction cusp, not a curve. The Folium map simplifies geometry (Douglas–P
 | `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS, Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, countermeasures, cost in ₹ |
 | `corridor_audit_map.html` | Interactive Folium map: highway, colour-coded speed profile (green/orange/red), clickable site markers with physics + cost |
 | `corridor_audit.kml` | Google Earth / field-app export: colour-coded placemarks with physics, CMF and cost |
+| `pwd_audit_brief.html` | Printable PWD field dossier: summary, IRC-tagged BoQ, inspection checkboxes |
 | `limitations_and_validation.md` | Auto-generated data-quality report for the run |
 
 **Countermeasure packages (indicative PWD SoR, ±30%):** High (ΔV ≥ 35 or tight curve near

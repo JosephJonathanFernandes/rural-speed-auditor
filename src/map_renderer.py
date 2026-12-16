@@ -15,7 +15,7 @@ CSV_FIELDS = ["site_id", "lat", "lon", "google_maps_link", "hazard_type", "sever
               "needs_junction_review", "carriageways_affected", "downhill_curve_flag",
               "approach_grade", "grade_pct", "within_budget",
               "cmf_reduction_pct_low", "cmf_reduction_pct_high", "cmf_reduction_pct_mid",
-              "risk_reduction_per_lakh", "cmf_source",
+              "risk_reduction_per_lakh", "cmf_source", "irc_codes",
               "recommended_countermeasures",
               "estimated_cost_inr_low", "estimated_cost_inr_high", "estimated_cost_inr",
               "way_id", "n_flagged_points"]
@@ -123,10 +123,17 @@ def write_map(ways, profiles, sites, output_dir, settlements=None, summary=None,
     for w in ways:
         folium.PolyLine(douglas_peucker(w["coords"][::5] + [w["coords"][-1]] if len(w["coords"]) > 5 else w["coords"], 5.0),
                         color="#555555", weight=4, opacity=0.45).add_to(m)
-    for s in (settlements or []):
+    # thin dense settlement layers for map size (calculations use every settlement);
+    # popups kept only for schools/colleges
+    sett = settlements or []
+    if len(sett) > 250:
+        step = math.ceil(len(sett) / 250)
+        sett = sett[::step]
+    for s in sett:
+        popup = (f"{s.get('kind','')} {s.get('name','')}"
+                 if s.get("kind") in ("school", "college") else None)
         folium.CircleMarker([round(s["lat"], 6), round(s["lon"], 6)], radius=3, color="purple",
-                            fill=True, fill_opacity=0.8,
-                            popup=f"{s.get('kind','')} {s.get('name','')}").add_to(m)
+                            fill=True, fill_opacity=0.8, popup=popup).add_to(m)
     # colour-coded speed profile as grouped polylines (not per-point markers)
     for colour, coords in _grouped_speed_runs(profiles):
         folium.PolyLine(douglas_peucker(coords, 5.0), color=colour, weight=3, opacity=0.9).add_to(m)
@@ -225,8 +232,94 @@ def write_kml(sites, output_dir, corridor_name="corridor"):
     return out
 
 
+def write_pwd_brief(sites, output_dir, corridor_name="corridor", summary=None, validation_lines=None):
+    """Printable PWD field dossier: corridor summary, itemized BoQ, per-site inspection
+    checklist with IRC codes + Google Maps links. Standalone HTML, print-to-PDF friendly."""
+    import html as _html
+    from collections import defaultdict
+
+    summary = summary or {}
+    esc = _html.escape
+    boq_sites = [s for s in sites if s.get("within_budget")] if summary.get("budget_inr") else list(sites)
+    if not boq_sites:
+        boq_sites = list(sites)
+    # aggregate BoQ by (package severity, item, unit, rate)
+    agg = {}
+    for s in boq_sites:
+        for it in s.get("boq_items") or []:
+            key = (s["severity"], it["item"], it["unit"], it["rate_inr"], s.get("irc_codes", ""))
+            agg[key] = agg.get(key, 0) + it["qty"]
+    boq_rows = "".join(
+        f"<tr><td>{esc(sev)}</td><td>{esc(item)}</td><td>{esc(unit)}</td><td>{qty}</td>"
+        f"<td>₹{rate:,}</td><td>₹{qty*rate:,}</td><td>{esc(irc)}</td></tr>"
+        for (sev, item, unit, rate, irc), qty in sorted(agg.items()))
+    boq_total = sum(qty * rate for (_, _, _, rate, _), qty in agg.items())
+    site_rows = "".join(
+        f"<tr><td>☐</td><td><b>{esc(s['site_id'])}</b> [{esc(s['severity'])}]"
+        f"{'<br>JUNCTION REVIEW' if s.get('needs_junction_review') else ''}</td>"
+        f"<td>{esc(s.get('hazard_type',''))}</td>"
+        f"<td>{s['lat']:.6f}, {s['lon']:.6f}<br><a href='{s['google_maps_link']}'>Google Maps</a></td>"
+        f"<td>Vup {s.get('v_upstream_kmh')} / Vsafe {s.get('v_safe_kmh')} km/h<br>ΔV {s.get('delta_v_kmh')} km/h, "
+        f"R {s.get('min_radius_m')} m, risk {s.get('risk_score')}"
+        f"{'<br><b>Downhill curve</b> (grade ' + str(s.get('approach_grade', 0)) + ')' if s.get('downhill_curve_flag') else ''}</td>"
+        f"<td>{esc(s.get('irc_codes',''))}</td>"
+        f"<td>₹{s.get('estimated_cost_inr',0):,}<br>CMF −{s.get('cmf_reduction_pct_low','-')}–{s.get('cmf_reduction_pct_high','-')}%</td>"
+        f"<td>{'YES' if s.get('within_budget') else '—'}</td></tr>"
+        for s in sites)
+    val_html = ""
+    if validation_lines:
+        val_html = "<h2>Ground-truth spot-check validation</h2><ul>" + "".join(
+            f"<li>{esc(x)}</li>" for x in validation_lines) + "</ul>"
+    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>PWD Audit Brief — {esc(corridor_name)}</title>
+<style>
+body{{font-family:Arial,sans-serif;margin:24px;color:#111;font-size:13px}}
+h1{{font-size:20px;margin-bottom:2px}} h2{{font-size:15px;margin-top:22px;border-bottom:2px solid #333;padding-bottom:3px}}
+table{{border-collapse:collapse;width:100%;margin-top:8px}} th,td{{border:1px solid #888;padding:5px 7px;vertical-align:top;text-align:left}}
+th{{background:#e8e8e8}} .sum td:first-child{{font-weight:bold;width:240px}}
+@media print{{body{{margin:12mm}} a{{color:#111;text-decoration:none}}}}
+</style></head><body>
+<h1>Road Safety Audit Brief — {esc(corridor_name)}</h1>
+<div>Rural Speed Auditor PoC · IRC:73-1980 physics · For District Road Safety Committee / Odisha PWD inspection &amp; sanction. Indicative SoR estimates only — verify on site before tender.</div>
+<h2>Corridor summary</h2>
+<table class="sum">
+<tr><td>Audited length</td><td>{esc(str(summary.get('total_km','-')))} km ({esc(str(summary.get('segments','-')))} stitched segments)</td></tr>
+<tr><td>Audit sites</td><td>{len(sites)} total · Dry high-risk {esc(str(summary.get('dry_high','-')))} · Wet high-risk {esc(str(summary.get('wet_high','-')))}</td></tr>
+<tr><td>District budget cap</td><td>{('INR ' + format(summary['budget_inr'], ',')) if summary.get('budget_inr') else 'not set'}</td></tr>
+<tr><td>Sites within budget</td><td>{esc(str(summary.get('within_budget_n','-')))} · selected cost INR {boq_total:,}</td></tr>
+<tr><td>Full-plan indicative budget</td><td>INR {sum(s.get('estimated_cost_inr',0) for s in sites):,}</td></tr>
+</table>
+{val_html}
+<h2>Itemized Bill of Quantities (BoQ) — {'within-budget sites' if summary.get('budget_inr') else 'all sites'}</h2>
+<table><tr><th>Package</th><th>Item</th><th>Unit</th><th>Qty</th><th>Rate (INR)</th><th>Amount (INR)</th><th>IRC reference</th></tr>
+{boq_rows}
+<tr><td colspan="5"><b>Total (BoQ)</b></td><td><b>INR {boq_total:,}</b></td><td></td></tr></table>
+<h2>Site inspection sheet (tick on site)</h2>
+<table><tr><th>Done</th><th>Site</th><th>Hazard</th><th>Location</th><th>Physics (IRC:73)</th><th>IRC codes</th><th>Cost / CMF</th><th>In budget</th></tr>
+{site_rows}</table>
+<h2>Field inspection checklist (per site)</h2>
+<ul>
+<li>☐ Approach visibility measured &amp; photographed both directions</li>
+<li>☐ Existing warning/chevron boards, markings &amp; studs inventoried (photo)</li>
+<li>☐ Encroachments / parked vehicles / market-day obstruction noted</li>
+<li>☐ Spot speed survey (85th percentile) recorded: ______ km/h</li>
+<li>☐ Drainage / cross-fall / superelevation condition noted</li>
+<li>☐ Night visibility (street lighting / reflectors) verified after dark</li>
+<li>☐ Land/visibility clearance constraint for sign placement confirmed</li>
+</ul>
+<p><small>Data: © OpenStreetMap contributors (ODbL); elevation: Open-Meteo/SRTM. Physics: IRC:73-1980.
+Countermeasure codes: IRC:67-2022 (road signs), IRC:99-2018 (markings/rumble treatments).
+CMF ranges: FHWA CMF Clearinghouse / iRAP guidance. Generated by rural-speed-auditor (offline).</small></p>
+</body></html>"""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    out = output_dir / "pwd_audit_brief.html"
+    out.write_text(doc, encoding="utf-8")
+    return out
+
+
 def build_limitations(ways, settlements, sites, profiles, elevation_points=None,
-                      filter_stats=None, scenario_summary=None):
+                      filter_stats=None, scenario_summary=None, validation_lines=None):
     n_ways = len(ways)
     def pct(pred):
         return round(100.0 * sum(1 for w in ways if pred(w.get("tags", {}))) / n_ways, 1) if n_ways else 0.0
@@ -257,6 +350,9 @@ def build_limitations(ways, settlements, sites, profiles, elevation_points=None,
         *[f"- {k}: **{v}**" for k, v in (scenario_summary or {}).items()],
         "- Wet mode: lateral friction f 0.15 → 0.10 and longitudinal SSD friction 0.35 → 0.25 (monsoon)",
         "- `night_visibility_flag`: required SSD at V_upstream > 65 m low-beam range on a hazard segment without OSM `lit=yes`",
+        "",
+        "## Spot-Check Precision & Failure Breakdown (ground truth)",
+        *[f"- {x}" for x in (validation_lines or ["not computed (--validate with data/ground_truth_spotcheck.csv)"])],
         "",
         "",
         "## OSM tag completeness on highway ways",
@@ -293,11 +389,12 @@ def build_limitations(ways, settlements, sites, profiles, elevation_points=None,
 
 
 def write_limitations(ways, settlements, sites, profiles, output_dir, elevation_points=None,
-                      filter_stats=None, scenario_summary=None):
+                      filter_stats=None, scenario_summary=None, validation_lines=None):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / "limitations_and_validation.md"
     path.write_text(build_limitations(ways, settlements, sites, profiles, elevation_points,
-                                      filter_stats=filter_stats, scenario_summary=scenario_summary),
+                                      filter_stats=filter_stats, scenario_summary=scenario_summary,
+                                      validation_lines=validation_lines),
                     encoding="utf-8")
     return path

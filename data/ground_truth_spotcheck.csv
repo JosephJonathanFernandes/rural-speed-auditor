@@ -1,0 +1,16 @@
+corridor,site_id,lat,lon,label,evidence,notes
+nh55_dhenkanal_angul,RSH-001,20.600579,85.642314,confirmed_hazard,google_satellite,Divided NH-55 visibly bending; no settlement at site (open-road curve)
+nh55_dhenkanal_angul,RSH-002,20.638356,85.617918,confirmed_hazard,esri_mosaic,Settlement both sides of NH-55 at Dhenkanal bypass junction curve
+nh55_dhenkanal_angul,RSH-003,20.772420,85.403824,confirmed_hazard,esri_mosaic,NH-55 bend at GudiacateniChak village edge; houses both sides
+nh55_dhenkanal_angul,RSH-004,20.641473,85.582502,confirmed_hazard,esri_mosaic,NH-55 through built-up Synergy college frontage
+nh55_dhenkanal_angul,RSH-005,20.637628,85.615054,osm_artifact,esri_mosaic,Crosshair on near-straight NH segment; R=14.6m came from interchange ramp ~200m east - junction-review demotion correct
+rural_sh_nayagarh,RSH-001,20.437478,85.433189,confirmed_hazard,google_satellite,SH-65 through Maniabandha; High School + Police Station fronting road
+rural_sh_nayagarh,RSH-002,20.402591,85.262305,confirmed_hazard,google_satellite,SH-65 at Beliapal; Central Primary School + R.N.S. High School on road
+rural_sh_nayagarh,RSH-003,20.429329,85.164030,confirmed_hazard,esri_mosaic,SH-65 bend at Gopalpur village edge
+rural_sh_nayagarh,RSH-004,20.414605,85.214896,confirmed_hazard,esri_mosaic,SH-65 through dense Kuranja frontage
+rural_sh_nayagarh,RSH-005,20.421786,85.187429,confirmed_hazard,esri_mosaic,SH-65 bend immediately NE of Siaria village/school cluster
+rural_sh_nayagarh,RSH-006,20.445116,85.139397,confirmed_hazard,esri_mosaic,SH-65 through Bagdharia village houses along road
+rural_sh_nayagarh,RSH-007,20.444835,85.455389,confirmed_hazard,esri_mosaic,SH-65 through settlement frontage both sides
+rural_sh_nayagarh,RSH-008,20.446460,85.118573,confirmed_hazard,esri_mosaic,Village-entry approach: Kamaladeipur ~200m west along SH-65
+rural_sh_nayagarh,RSH-009,20.445436,85.466783,confirmed_hazard,esri_mosaic,SH-65 through dense town frontage
+rural_sh_nayagarh,RSH-010,20.418501,85.342123,confirmed_hazard,esri_mosaic,SH-65 at southern edge of settlement frontage

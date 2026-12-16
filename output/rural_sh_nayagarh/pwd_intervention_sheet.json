@@ -25,6 +25,27 @@
     "cmf_reduction_pct_high": 18,
     "cmf_reduction_pct_mid": 14.0,
     "cmf_source": "FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)",
+    "irc_codes": "IRC:67-2022 (advance curve warning & speed-limit signs, chevron boards)",
+    "boq_items": [
+      {
+        "item": "Advance curve warning sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 5000
+      },
+      {
+        "item": "Chevron alignment sign boards",
+        "unit": "no",
+        "qty": 4,
+        "rate_inr": 5000
+      },
+      {
+        "item": "Speed limit sign boards",
+        "unit": "no",
+        "qty": 4,
+        "rate_inr": 5500
+      }
+    ],
     "risk_reduction_per_lakh": 14.86,
     "within_budget": true,
     "n_flagged_points": 3,
@@ -60,6 +81,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 10.91,
     "within_budget": true,
     "n_flagged_points": 28,
@@ -95,6 +137,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 10.04,
     "within_budget": true,
     "n_flagged_points": 70,
@@ -130,6 +193,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 9.3,
     "within_budget": true,
     "n_flagged_points": 23,
@@ -165,6 +249,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 9.01,
     "within_budget": true,
     "n_flagged_points": 13,
@@ -200,6 +305,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 8.13,
     "within_budget": true,
     "n_flagged_points": 23,
@@ -235,6 +361,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 8.11,
     "within_budget": true,
     "n_flagged_points": 25,
@@ -270,6 +417,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 7.97,
     "within_budget": false,
     "n_flagged_points": 47,
@@ -305,6 +473,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 7.94,
     "within_budget": false,
     "n_flagged_points": 24,
@@ -340,6 +529,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 7.64,
     "within_budget": false,
     "n_flagged_points": 52,
@@ -375,6 +585,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 7.51,
     "within_budget": false,
     "n_flagged_points": 25,
@@ -410,6 +641,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 6.88,
     "within_budget": false,
     "n_flagged_points": 25,
@@ -445,6 +697,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 6.67,
     "within_budget": false,
     "n_flagged_points": 23,
@@ -480,6 +753,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 6.26,
     "within_budget": false,
     "n_flagged_points": 25,
@@ -515,6 +809,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 5.88,
     "within_budget": false,
     "n_flagged_points": 20,
@@ -550,6 +865,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 5.79,
     "within_budget": false,
     "n_flagged_points": 12,

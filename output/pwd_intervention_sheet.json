@@ -25,6 +25,27 @@
     "cmf_reduction_pct_high": 18,
     "cmf_reduction_pct_mid": 14.0,
     "cmf_source": "FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)",
+    "irc_codes": "IRC:67-2022 (advance curve warning & speed-limit signs, chevron boards)",
+    "boq_items": [
+      {
+        "item": "Advance curve warning sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 5000
+      },
+      {
+        "item": "Chevron alignment sign boards",
+        "unit": "no",
+        "qty": 4,
+        "rate_inr": 5000
+      },
+      {
+        "item": "Speed limit sign boards",
+        "unit": "no",
+        "qty": 4,
+        "rate_inr": 5500
+      }
+    ],
     "risk_reduction_per_lakh": 16.88,
     "within_budget": false,
     "n_flagged_points": 2,
@@ -60,6 +81,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 15.89,
     "within_budget": false,
     "n_flagged_points": 43,
@@ -95,6 +137,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 8.68,
     "within_budget": false,
     "n_flagged_points": 39,
@@ -130,6 +193,27 @@
     "cmf_reduction_pct_high": 22,
     "cmf_reduction_pct_mid": 18.5,
     "cmf_source": "FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)",
+    "irc_codes": "IRC:67-2022 (gateway/speed-limit signs); IRC:99-2018 (rumble strips, zebra/school-zone markings, speed tables)",
+    "boq_items": [
+      {
+        "item": "Gateway speed sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 8000
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 80,
+        "rate_inr": 250
+      },
+      {
+        "item": "Zebra / school-zone thermoplastic markings",
+        "unit": "m2",
+        "qty": 32,
+        "rate_inr": 1000
+      }
+    ],
     "risk_reduction_per_lakh": 8.54,
     "within_budget": false,
     "n_flagged_points": 86,
@@ -165,6 +249,33 @@
     "cmf_reduction_pct_high": 25,
     "cmf_reduction_pct_mid": 20.5,
     "cmf_source": "FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)",
+    "irc_codes": "IRC:67-2022 (warning/chevron boards & delineation); IRC:99-2018 (rumble strips, markings, road studs)",
+    "boq_items": [
+      {
+        "item": "Advance warning sign boards",
+        "unit": "no",
+        "qty": 2,
+        "rate_inr": 6500
+      },
+      {
+        "item": "Chevron alignment sign boards",
+        "unit": "no",
+        "qty": 6,
+        "rate_inr": 5500
+      },
+      {
+        "item": "Thermoplastic rumble strips",
+        "unit": "m",
+        "qty": 120,
+        "rate_inr": 250
+      },
+      {
+        "item": "Solar road studs",
+        "unit": "no",
+        "qty": 44,
+        "rate_inr": 500
+      }
+    ],
     "risk_reduction_per_lakh": 18.83,
     "within_budget": false,
     "n_flagged_points": 4,

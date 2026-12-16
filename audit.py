@@ -21,7 +21,8 @@ from src.fetch_osm import (CORRIDORS, filter_ways, get_corridor_data, junction_p
 from src.geometry_physics import (DEFAULT_E, DEFAULT_F, WET_F, audit_corridor,
                                   haversine_m, load_elevation_csv, stitch_ways)
 from src.intervention_planner import apply_budget, build_sites
-from src.map_renderer import write_kml, write_limitations, write_map, write_sheet
+from src.map_renderer import write_kml, write_limitations, write_map, write_pwd_brief, write_sheet
+from src.validation import compute_validation, format_validation_lines, load_ground_truth
 
 
 def parse_bbox(text):
@@ -50,7 +51,7 @@ def run_corridor(key, preset, args, out_dir):
     bbox = args.bbox or preset["bbox"]
     ref = args.ref if args.ref is not None else preset["ref"]
     cache = args.data_file or preset["cache"]
-    nh_speed = preset["upstream_kmh"] if key == "rural_sh_nayagarh" else args.upstream_nh
+    nh_speed = args.upstream_nh if key == "nh55_dhenkanal_angul" else preset["upstream_kmh"]
 
     data = get_corridor_data(bbox, offline=args.offline, cache_path=cache)
     all_ways, settlements = parse_elements(data)
@@ -92,6 +93,11 @@ def run_corridor(key, preset, args, out_dir):
     selected = apply_budget(sites, args.budget)
     selected_cost = sum(s["estimated_cost_inr"] for s in sites if s["within_budget"])
 
+    validation_lines = None
+    if getattr(args, "validate", True):
+        val = compute_validation(sites, load_ground_truth(), key)
+        validation_lines = format_validation_lines(val)
+
     total_km = round(sum(haversine_m(a[0], a[1], b[0], b[1])
                          for w in ways for a, b in zip(w["coords"], w["coords"][1:])) / 1000.0, 1)
     total_cost = sum(s["estimated_cost_inr"] for s in sites)
@@ -121,6 +127,7 @@ def run_corridor(key, preset, args, out_dir):
     }
     map_summary = {"total_km": total_km, "dry_high": d_high, "wet_high": w_high,
                    "total_cost_inr": total_cost, "budget_inr": args.budget,
+                   "segments": len(ways),
                    "within_budget_n": len(selected) if args.budget else "-"}
     corridor_name = preset["label"] if not args.all_roads else f"All roads ({preset['label']})"
 
@@ -129,8 +136,11 @@ def run_corridor(key, preset, args, out_dir):
                          summary=map_summary, corridor_name=corridor_name)
     lim_path = write_limitations(ways, settlements, sites, profiles, out_dir,
                                  elevation_points=elev, filter_stats=filter_stats,
-                                 scenario_summary=scenario_summary)
+                                 scenario_summary=scenario_summary,
+                                 validation_lines=validation_lines)
     kml_path = write_kml(sites, out_dir, corridor_name=corridor_name)
+    brief_path = write_pwd_brief(sites, out_dir, corridor_name=corridor_name,
+                                 summary=map_summary, validation_lines=validation_lines)
 
     print(f"\n=== {key}: {preset['label']} ===")
     print(f"Corridor: {len(ways)} stitched segments ({total_km} km) | "
@@ -156,7 +166,11 @@ def run_corridor(key, preset, args, out_dir):
               f"dV={s['delta_v_kmh']} km/h R={s['min_radius_m']} m "
               f"{'JUNCTION-REVIEW ' if s.get('needs_junction_review') else ''}"
               f"INR {s['estimated_cost_inr']:,}  {s['google_maps_link']}")
-    print(f"Wrote:\n  {csv_path}\n  {json_path}\n  {map_path}\n  {lim_path}\n  {kml_path}")
+    if validation_lines:
+        print("Spot-Check Precision & Failure Breakdown:")
+        for line in validation_lines:
+            print(f"  {line}")
+    print(f"Wrote:\n  {csv_path}\n  {json_path}\n  {map_path}\n  {lim_path}\n  {kml_path}\n  {brief_path}")
     return {"key": key, "label": preset["label"], "total_km": total_km,
             "dry_sites": len(d_sites), "wet_sites": len(w_sites),
             "dry_high": d_high, "wet_high": w_high,
@@ -164,7 +178,7 @@ def run_corridor(key, preset, args, out_dir):
 
 
 def print_comparison(results):
-    print("\n=== Side-by-side: upgraded NH vs undivided rural SH ===")
+    print("\n=== Side-by-side corridor comparison ===")
     print(f"  {'Corridor':<44} {'km':>7} {'DryHi':>6} {'WetHi':>6} {'DrySites':>9} {'BudgetDry':>13}")
     for r in results:
         print(f"  {r['label'][:43]:<44} {r['total_km']:>7} {r['dry_high']:>6} {r['wet_high']:>6} "
@@ -177,9 +191,12 @@ def main(argv=None):
     except Exception:
         pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--corridor", choices=["nh55_dhenkanal_angul", "rural_sh_nayagarh", "all"],
+    ap.add_argument("--corridor", choices=["nh55_dhenkanal_angul", "rural_sh_nayagarh",
+                                           "ghat_nh26_koraput", "all"],
                     default="nh55_dhenkanal_angul",
                     help="offline corridor preset (default NH-55); 'all' runs every corridor")
+    ap.add_argument("--validate", action=argparse.BooleanOptionalAction, default=True,
+                    help="include ground-truth spot-check validation (default on; --no-validate to skip)")
     ap.add_argument("--bbox", type=parse_bbox, default=None, help="override preset bbox (s,w,n,e)")
     ap.add_argument("--offline", action="store_true", help="use cached corridor + elevation data only")
     ap.add_argument("--data-file", default=None, help="override preset Overpass cache path")

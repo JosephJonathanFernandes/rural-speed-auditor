@@ -30,6 +30,14 @@ CORRIDORS = {
         "upstream_kmh": 70,
         "elevation_cache": Path("data/elevation_rural_sh.json"),
     },
+    "ghat_nh26_koraput": {
+        "label": "NH-26 Koraput-Jeypore Ghat (hilly 2-lane)",
+        "bbox": (18.72, 82.58, 19.02, 83.10),
+        "cache": Path("data/corridor_ghat_koraput.json"),
+        "ref": "NH 26",
+        "upstream_kmh": 60,
+        "elevation_cache": Path("data/elevation_ghat_nh26.json"),
+    },
 }
 
 
