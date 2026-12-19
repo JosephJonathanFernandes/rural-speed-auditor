@@ -21,7 +21,7 @@ python -m pytest tests/ -q
 python audit.py --offline --corridor all --budget 500000
 ```
 
-You should see **52 passed** and generated maps/briefs inside `output/<corridor>/`.
+You should see **73 passed** and generated maps/briefs inside `output/<corridor>/`.
 
 ---
 
@@ -39,7 +39,7 @@ Every file has one clear job:
 | `src/map_renderer.py` | Exports `pwd_intervention_sheet.csv/.json`, `corridor_audit_map.html`, `corridor_audit.kml`, `pwd_audit_brief.html`, `limitations_and_validation.md`, and `run_manifest.json`. |
 | `src/crash_history.py` | Optional iRAD/eDAR crash CSV loader (`--crash-csv`) and the capped +5/crash risk uplift. |
 | `src/validation.py` | Scores flagged sites against `data/ground_truth_spotcheck.csv`. |
-| `tests/` | 52 automated unit, integration and golden-regression tests (GitHub Actions runs them on Python 3.10 and 3.12). `tests/fixtures/sample_irad_synthetic.csv` is synthetic test data only. |
+| `tests/` | 73 automated unit, integration and golden-regression tests (GitHub Actions runs them on Python 3.10 and 3.12). `tests/fixtures/sample_irad_synthetic.csv` is synthetic test data only. |
 | `data/` | Committed offline Overpass + elevation caches + `ground_truth_spotcheck.csv`. |
 
 > **Note:** `submission/` is gitignored on purpose so pitch decks, PDFs, and large screenshots stay local and never bloat the public repo or CI.
@@ -73,7 +73,7 @@ Upstream speeds are corridor defaults (NH 80 / SH 70 km/h), not measured 85th-pe
 
 ## 4. Simple Git Workflow
 
-Keep `main` always green (all 52+ tests passing):
+Keep `main` always green (all 73+ tests passing):
 
 ```bash
 git checkout -b feat/your-task-name

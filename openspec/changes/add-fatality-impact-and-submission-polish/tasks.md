@@ -28,7 +28,7 @@
 
 ## 5. Docs, outputs & submission
 
-- [ ] 5.1 Regenerate `output/` with `python audit.py --offline --corridor all --budget 500000 --validate` (plus the top-level `python audit.py --offline` run). Update the README test count, Key results (add one column headed "Exp. fatal reduction (model)" with each corridor's ₹5L-plan figure from the run, plus a footnote linking to the limitations section), and Physics section (Power Model + CMF-derivation caveat); verify README numbers equal the CLI output
+- [x] 5.1 Regenerate `output/` with `python audit.py --offline --corridor all --budget 500000 --validate` (plus the top-level `python audit.py --offline` run). Update the README test count, Key results (add one column headed "Exp. fatal reduction (model)" with each corridor's ₹5L-plan figure from the run, plus a footnote linking to the limitations section), and Physics section (Power Model + CMF-derivation caveat); verify README numbers equal the CLI output
 - [ ] 5.2 Stop tracking `submission/`: add `submission/` to `.gitignore` and run `git rm -r --cached submission/`; verify `git ls-files submission | wc -l` is 0 and `ls submission/` still lists the local files
 - [ ] 5.3 `submission/idea_submission.md` Section 6: drop the NH-55 RSH-005 (18.83) lead; lead with NH-55 RSH-001 (16.88/lakh) and NH-26 RSH-001 (High, genuine −7.43% grade, its risk-reduction-per-lakh copied from the run); add each corridor's selected-plan expected fatal/serious reduction copied from the run; verify every figure matches the CLI/CSV
 - [ ] 5.4 `submission/idea_submission.md` Section 8: add the Pilot KPIs (V85 before/after 30 days vs predicted v_after; 3-year fatal+grievous crashes within 250 m via `--crash-csv`); verify the wording matches the brief
