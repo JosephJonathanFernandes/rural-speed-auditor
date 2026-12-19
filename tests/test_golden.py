@@ -45,6 +45,10 @@ def corridor_metrics(key):
         "budget_selected_sites": len(r["selected"]),
         "budget_selected_cost_inr": r["selected_cost"],
         "budget_selected_ids": r["selected"],
+        "plan_mean_expected_fatal_reduction_pct": r["plan"]["plan_mean_expected_fatal_reduction_pct"],
+        "plan_mean_expected_serious_reduction_pct":
+            r["plan"]["plan_mean_expected_serious_reduction_pct"],
+        "plan_junction_review_sites_funded": r["plan"]["plan_junction_review_sites_funded"],
     }
 
 
@@ -58,6 +62,19 @@ def test_golden_corridor_results(key):
     actual = corridor_metrics(key)
     diffs = {f: (golden[f], actual[f]) for f in golden if golden[f] != actual.get(f)}
     assert not diffs, f"{key}: golden drift (field: (golden, actual)) {diffs}"
+
+
+FROZEN_V1 = Path(__file__).with_name("golden_results_v1_fields.json")
+
+
+def test_golden_regeneration_kept_v1_fields():
+    """Adding golden fields must never move a value that was already pinned (snapshot of
+    the golden file before the expected-harm fields were added)."""
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    frozen = json.loads(FROZEN_V1.read_text(encoding="utf-8"))
+    for key, fields in frozen.items():
+        moved = {f: (v, golden[key].get(f)) for f, v in fields.items() if golden[key].get(f) != v}
+        assert not moved, f"{key}: pre-existing golden fields changed {moved}"
 
 
 if __name__ == "__main__" and "--update" in sys.argv:

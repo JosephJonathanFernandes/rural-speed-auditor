@@ -39,3 +39,36 @@ def test_manifest_is_deterministic(tmp_path, monkeypatch):
     a = (tmp_path / "a" / "run_manifest.json").read_bytes()
     b = (tmp_path / "b" / "run_manifest.json").read_bytes()
     assert a == b
+
+
+def test_manifest_records_power_model(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    audit.main(["--offline", "--no-validate", "--corridor", "nh55_dhenkanal_angul",
+                "--budget", "500000", "--power-fatal", "4.6", "--output-dir", str(tmp_path)])
+    m = json.loads((tmp_path / "run_manifest.json").read_text(encoding="utf-8"))
+    p = m["parameters"]
+    assert p["power_fatal"] == 4.6 and p["power_serious"] == 3.0
+    assert p["cmf_to_speed_exponent"] == 2.0
+    assert set(p["speed_derivation"]) == {"High", "Medium", "Village Entry Transition"}
+    high = p["speed_derivation"]["High"]
+    assert (high["cmf_reduction_pct_low"], high["cmf_reduction_pct_mid"],
+            high["cmf_reduction_pct_high"]) == (16, 20.5, 25)
+    assert high["speed_source"].startswith("Derived from FHWA CMF Clearinghouse")
+    c = m["counts"]
+    assert c["plan_junction_review_sites_funded"] == 1
+    assert c["plan_open_road_sites_funded"] == 4
+    with (tmp_path / "pwd_intervention_sheet.csv").open(encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh)
+                if r["within_budget"] == "True" and r["needs_junction_review"] == "False"]
+    mean = round(sum(float(r["expected_fatal_reduction_pct"]) for r in rows) / len(rows), 1)
+    assert c["plan_mean_expected_fatal_reduction_pct"] == mean
+    assert c["plan_mean_expected_serious_reduction_pct"] is not None
+
+
+def test_manifest_plan_fields_null_without_budget(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    audit.main(["--offline", "--no-validate", "--corridor", "ghat_nh26_koraput",
+                "--output-dir", str(tmp_path)])
+    c = json.loads((tmp_path / "run_manifest.json").read_text(encoding="utf-8"))["counts"]
+    assert c["plan_mean_expected_fatal_reduction_pct"] is None
+    assert c["plan_junction_review_sites_funded"] is None

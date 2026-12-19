@@ -21,7 +21,30 @@
       85.68
     ],
     "validate": true,
-    "crash_csv": null
+    "crash_csv": null,
+    "power_fatal": 4.0,
+    "power_serious": 3.0,
+    "cmf_to_speed_exponent": 2.0,
+    "speed_derivation": {
+      "High": {
+        "cmf_reduction_pct_low": 16,
+        "cmf_reduction_pct_mid": 20.5,
+        "cmf_reduction_pct_high": 25,
+        "speed_source": "Derived from FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%) via Nilsson Power Model (exponent 2 for all injury crashes); not an independent speed measurement."
+      },
+      "Medium": {
+        "cmf_reduction_pct_low": 10,
+        "cmf_reduction_pct_mid": 14.0,
+        "cmf_reduction_pct_high": 18,
+        "speed_source": "Derived from FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%) via Nilsson Power Model (exponent 2 for all injury crashes); not an independent speed measurement."
+      },
+      "Village Entry Transition": {
+        "cmf_reduction_pct_low": 15,
+        "cmf_reduction_pct_mid": 18.5,
+        "cmf_reduction_pct_high": 22,
+        "speed_source": "Derived from FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%) via Nilsson Power Model (exponent 2 for all injury crashes); not an independent speed measurement."
+      }
+    }
   },
   "inputs": [
     {
@@ -39,8 +62,8 @@
     {
       "role": "ground_truth",
       "path": "data/ground_truth_spotcheck.csv",
-      "sha256": "a969f869aa2cbe2494afefaddd58a5f92892cf2dcbd09b3a4a1ce8d56d601bed",
-      "bytes": 2072
+      "sha256": "e20a31a648bd0c9d25ddf4df67df8c0b9f69d76c5da2ddadcb74191100f969fe",
+      "bytes": 3243
     }
   ],
   "counts": {
@@ -54,6 +77,10 @@
     "total_cost_inr": 354000,
     "sites_within_budget": null,
     "within_budget_cost_inr": null,
-    "grade_clamped_profile_points": 63
+    "grade_clamped_profile_points": 63,
+    "plan_mean_expected_fatal_reduction_pct": null,
+    "plan_mean_expected_serious_reduction_pct": null,
+    "plan_open_road_sites_funded": null,
+    "plan_junction_review_sites_funded": null
   }
 }

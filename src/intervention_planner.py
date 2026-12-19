@@ -51,6 +51,35 @@ PACKAGES = {
 }
 CLUSTER_RADIUS_M = 150.0
 
+# Nilsson Power Model (iRAP/WHO): crashes of a severity scale with (v_after/v_before)^p.
+DEFAULT_POWER_FATAL = 4.0
+DEFAULT_POWER_SERIOUS = 3.0
+# Each package's CMF is read as an all-injury crash reduction (Power Model exponent 2),
+# which implies the mean-speed reduction behind it: (v_after/v_before)^2 = 1 - CMF.
+INJURY_POWER = 2.0
+
+
+def power_model_reduction(v_before, dv, exponent):
+    """Expected crash reduction (%, 0-100) when mean speed drops by dv km/h from v_before:
+    1 - (v_after/v_before)^exponent, with v_after = max(0, v_before - dv)."""
+    if not v_before or v_before <= 0:
+        return 0.0
+    v_after = max(0.0, v_before - dv)
+    return 100.0 * (1.0 - (v_after / v_before) ** exponent)
+
+
+def cmf_speed_reduction(v_before, cmf_pct, injury_power=INJURY_POWER):
+    """Mean-speed reduction (km/h) implied by a CMF read as an all-injury reduction:
+    v_before x (1 - (1 - CMF)^(1/injury_power))."""
+    if not v_before or v_before <= 0:
+        return 0.0
+    return v_before * (1.0 - (1.0 - cmf_pct / 100.0) ** (1.0 / injury_power))
+
+
+def speed_source_for(cmf_source):
+    return (f"Derived from {cmf_source} via Nilsson Power Model (exponent 2 for all "
+            "injury crashes); not an independent speed measurement.")
+
 
 def risk_score(h):
     """Transparent 0-100 composite: delta_V (45) + tightness (25) + settlement (20) + missing tags (10)."""
@@ -116,9 +145,35 @@ def carriageways_affected(members):
     return 2 if best <= 60.0 else 1
 
 
-def build_sites(hazards, junction_points=None, crashes=None):
+def _round_half_up(x, ndigits=1):
+    """Round half away from zero, robust to float noise: 43.75 -> 43.8 whether the float
+    arrived as 43.7499999 or 43.7500001 (otherwise equal-by-formula values can differ)."""
+    q = 10 ** ndigits
+    return math.floor(x * q + 0.5 + 1e-9) / q
+
+
+def speed_harm_fields(v_before, pkg, power_fatal=DEFAULT_POWER_FATAL,
+                      power_serious=DEFAULT_POWER_SERIOUS):
+    """Reported-only speed-to-harm estimate for one site: CMF-derived mean-speed reduction
+    (low/mid/high) and the Power Model fatal/serious reductions. Never used for ranking."""
+    cmf = {"low": pkg["cmf_reduction_pct_low"], "high": pkg["cmf_reduction_pct_high"],
+           "mid": (pkg["cmf_reduction_pct_low"] + pkg["cmf_reduction_pct_high"]) / 2.0}
+    dv = {k: cmf_speed_reduction(v_before, c) for k, c in cmf.items()}
+    out = {f"speed_reduction_kmh_{k}": _round_half_up(dv[k], 2) for k in ("low", "mid", "high")}
+    out["v_after_kmh"] = _round_half_up(max(0.0, (v_before or 0.0) - dv["mid"]))
+    for name, p in (("fatal", power_fatal), ("serious", power_serious)):
+        for suffix, key in (("", "mid"), ("_low", "low"), ("_high", "high")):
+            out[f"expected_{name}_reduction_pct{suffix}"] = _round_half_up(
+                power_model_reduction(v_before, dv[key], p))
+    out["speed_source"] = speed_source_for(pkg["cmf_source"])
+    return out
+
+
+def build_sites(hazards, junction_points=None, crashes=None,
+                power_fatal=DEFAULT_POWER_FATAL, power_serious=DEFAULT_POWER_SERIOUS):
     """Cluster hazards into ranked Audit Sites. `crashes` (crash_history.CrashHistory,
-    optional) adds a capped crash-history uplift to each site's modelled risk score."""
+    optional) adds a capped crash-history uplift to each site's modelled risk score.
+    power_fatal/power_serious only change the reported speed-to-harm columns."""
     from .crash_history import crash_uplift  # local: keeps the planner import-light
 
     sites = []
@@ -174,6 +229,7 @@ def build_sites(hazards, junction_points=None, crashes=None):
             "cmf_reduction_pct_high": pkg["cmf_reduction_pct_high"],
             "cmf_reduction_pct_mid": cmf_mid,
             "cmf_source": pkg["cmf_source"],
+            **speed_harm_fields(rep.get("v_upstream"), pkg, power_fatal, power_serious),
             "irc_codes": pkg.get("irc_codes", ""),
             "boq_items": pkg.get("boq_items", []),
             # expected risk-score points removed per INR lakh spent (priority metric)
@@ -254,3 +310,52 @@ def apply_budget(sites, budget_inr):
             s["within_budget"] = True
             selected.append(s["site_id"])
     return selected
+
+
+def format_inr(amount):
+    """Indian digit grouping: 500000 -> '5,00,000', 12345678 -> '1,23,45,678'."""
+    s = str(int(amount))
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    return ",".join(groups + [tail])
+
+
+def _mean_1dp(values):
+    return _round_half_up(sum(values) / len(values)) if values else None
+
+
+def plan_harm_summary(sites):
+    """Plan-level expected harm reduction: means over funded OPEN-ROAD sites only.
+    Junction-review sites funded from leftover budget are counted separately and kept
+    out of the mean (their hazard may be a mapping artefact)."""
+    funded = [s for s in sites if s.get("within_budget")]
+    open_road = [s for s in funded if not s.get("needs_junction_review")]
+    return {
+        "plan_mean_expected_fatal_reduction_pct":
+            _mean_1dp([s["expected_fatal_reduction_pct"] for s in open_road]),
+        "plan_mean_expected_serious_reduction_pct":
+            _mean_1dp([s["expected_serious_reduction_pct"] for s in open_road]),
+        "plan_open_road_sites_funded": len(open_road),
+        "plan_junction_review_sites_funded": len(funded) - len(open_road),
+    }
+
+
+def plan_harm_line(budget_inr, plan):
+    """'Selected ₹5,00,000 plan: mean expected fatal-crash reduction 31.7% at 4 open-road
+    sites (+1 junction-review site funded from leftover budget, excluded from the mean)'."""
+    n, m = plan["plan_open_road_sites_funded"], plan["plan_junction_review_sites_funded"]
+    mean = plan["plan_mean_expected_fatal_reduction_pct"]
+    figure = f"{mean}%" if mean is not None else "n/a"
+    line = (f"Selected ₹{format_inr(budget_inr)} plan: mean expected fatal-crash reduction "
+            f"{figure} at {n} open-road site{'s' if n != 1 else ''}")
+    if m:
+        line += (f" (+{m} junction-review site{'s' if m != 1 else ''} funded from leftover "
+                 "budget, excluded from the mean)")
+    return line

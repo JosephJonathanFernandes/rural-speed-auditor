@@ -25,7 +25,10 @@
       "RSH-003",
       "RSH-004",
       "RSH-005"
-    ]
+    ],
+    "plan_mean_expected_fatal_reduction_pct": 31.7,
+    "plan_mean_expected_serious_reduction_pct": 24.9,
+    "plan_junction_review_sites_funded": 1
   },
   "rural_sh_nayagarh": {
     "total_km": 63.0,
@@ -55,7 +58,10 @@
       "RSH-005",
       "RSH-006",
       "RSH-007"
-    ]
+    ],
+    "plan_mean_expected_fatal_reduction_pct": 32.5,
+    "plan_mean_expected_serious_reduction_pct": 25.5,
+    "plan_junction_review_sites_funded": 0
   },
   "ghat_nh26_koraput": {
     "total_km": 53.1,
@@ -85,6 +91,9 @@
       "RSH-006",
       "RSH-007",
       "RSH-002"
-    ]
+    ],
+    "plan_mean_expected_fatal_reduction_pct": 29.1,
+    "plan_mean_expected_serious_reduction_pct": 22.7,
+    "plan_junction_review_sites_funded": 0
   }
 }

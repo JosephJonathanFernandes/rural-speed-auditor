@@ -21,7 +21,9 @@ from src.fetch_osm import (CORRIDORS, filter_ways, get_corridor_data, junction_p
                            parse_elements)
 from src.geometry_physics import (DEFAULT_E, DEFAULT_F, DEFAULT_MAX_GRADE, WET_F, audit_corridor,
                                   haversine_m, load_elevation_csv, stitch_ways)
-from src.intervention_planner import apply_budget, build_sites
+from src.intervention_planner import (DEFAULT_POWER_FATAL, DEFAULT_POWER_SERIOUS, INJURY_POWER,
+                                      PACKAGES, apply_budget, build_sites, plan_harm_line,
+                                      plan_harm_summary, speed_source_for)
 from src import __version__
 from src.map_renderer import (write_kml, write_limitations, write_map, write_pwd_brief,
                               write_run_manifest, write_sheet)
@@ -56,11 +58,23 @@ def n_high(sites):
     return sum(1 for s in sites if s["severity"] == "High")
 
 
+def parse_power(text):
+    try:
+        val = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"bad power-model exponent {text!r}")
+    if val <= 0:
+        raise argparse.ArgumentTypeError("power-model exponent must be > 0")
+    return val
+
+
 def run_scenario(ways, settlements, elev, args, friction, junctions, nh_speed, crashes=None):
     profiles, hazards = audit_corridor(
         ways, settlements, elev_points=elev, e=args.superelevation, f=friction,
         nh_kmh=nh_speed, sh_kmh=args.upstream_sh, max_grade=args.max_grade)
-    return profiles, hazards, build_sites(hazards, junction_points=junctions, crashes=crashes)
+    return profiles, hazards, build_sites(hazards, junction_points=junctions, crashes=crashes,
+                                          power_fatal=args.power_fatal,
+                                          power_serious=args.power_serious)
 
 
 def nh_speed_for(key, preset, args):
@@ -121,6 +135,8 @@ def compute_corridor(key, preset, args):
 
     selected = apply_budget(sites, args.budget)
     selected_cost = sum(s["estimated_cost_inr"] for s in sites if s["within_budget"])
+    plan = plan_harm_summary(sites) if args.budget else None
+    plan_line = plan_harm_line(args.budget, plan) if args.budget else None
 
     validation_lines = None
     if getattr(args, "validate", True):
@@ -166,7 +182,8 @@ def compute_corridor(key, preset, args):
                    "total_cost_inr": total_cost, "budget_inr": args.budget,
                    "segments": len(ways),
                    "within_budget_n": len(selected) if args.budget else "-",
-                   "crash_history": scenario_summary["crash_history"]}
+                   "crash_history": scenario_summary["crash_history"],
+                   "plan_line": plan_line}
     return {"key": key, "preset": preset, "ways": ways, "settlements": settlements,
             "elev": elev, "profiles": profiles, "hazards": hazards, "sites": sites,
             "dry_sites": d_sites, "wet_sites": w_sites,
@@ -175,7 +192,7 @@ def compute_corridor(key, preset, args):
             "total_km": total_km, "total_cost": total_cost,
             "filter_stats": filter_stats, "scenario_summary": scenario_summary,
             "map_summary": map_summary, "validation_lines": validation_lines,
-            "crashes": crashes, "inputs": inputs}
+            "crashes": crashes, "inputs": inputs, "plan": plan, "plan_line": plan_line}
 
 
 def run_corridor(key, preset, args, out_dir):
@@ -200,7 +217,9 @@ def run_corridor(key, preset, args, out_dir):
     lim_path = write_limitations(ways, settlements, sites, profiles, out_dir,
                                  elevation_points=elev, filter_stats=filter_stats,
                                  scenario_summary=scenario_summary,
-                                 validation_lines=validation_lines)
+                                 validation_lines=validation_lines,
+                                 power_fatal=args.power_fatal, power_serious=args.power_serious,
+                                 plan_line=r["plan_line"])
     kml_path = write_kml(sites, out_dir, corridor_name=corridor_name)
     brief_path = write_pwd_brief(sites, out_dir, corridor_name=corridor_name,
                                  summary=map_summary, validation_lines=validation_lines)
@@ -213,7 +232,16 @@ def run_corridor(key, preset, args, out_dir):
                     "upstream_sh_kmh": args.upstream_sh,
                     "max_grade": args.max_grade, "ref": args.ref if args.ref is not None else preset["ref"],
                     "all_roads": args.all_roads, "bbox": list(args.bbox or preset["bbox"]),
-                    "validate": getattr(args, "validate", True), "crash_csv": args.crash_csv},
+                    "validate": getattr(args, "validate", True), "crash_csv": args.crash_csv,
+                    "power_fatal": args.power_fatal, "power_serious": args.power_serious,
+                    "cmf_to_speed_exponent": INJURY_POWER,
+                    "speed_derivation": {
+                        name: {"cmf_reduction_pct_low": pkg["cmf_reduction_pct_low"],
+                               "cmf_reduction_pct_mid": (pkg["cmf_reduction_pct_low"]
+                                                         + pkg["cmf_reduction_pct_high"]) / 2.0,
+                               "cmf_reduction_pct_high": pkg["cmf_reduction_pct_high"],
+                               "speed_source": speed_source_for(pkg["cmf_source"])}
+                        for name, pkg in PACKAGES.items()}},
         inputs=r["inputs"],
         counts={"total_km": total_km, "flagged_points": len(hazards), "audit_sites": len(sites),
                 "dry_sites": len(d_sites), "wet_sites": len(w_sites),
@@ -221,7 +249,11 @@ def run_corridor(key, preset, args, out_dir):
                 "total_cost_inr": total_cost,
                 "sites_within_budget": len(selected) if args.budget else None,
                 "within_budget_cost_inr": selected_cost if args.budget else None,
-                "grade_clamped_profile_points": scenario_summary["grade_clamped_profile_points"]})
+                "grade_clamped_profile_points": scenario_summary["grade_clamped_profile_points"],
+                **(r["plan"] or {"plan_mean_expected_fatal_reduction_pct": None,
+                                 "plan_mean_expected_serious_reduction_pct": None,
+                                 "plan_open_road_sites_funded": None,
+                                 "plan_junction_review_sites_funded": None})})
 
     print(f"\n=== {key}: {preset['label']} ===")
     print(f"Corridor: {len(ways)} stitched segments ({total_km} km) | "
@@ -246,6 +278,7 @@ def run_corridor(key, preset, args, out_dir):
     if args.budget:
         print(f"  Budget INR {args.budget:,} (exact knapsack): {len(selected)} sites selected "
               f"(INR {selected_cost:,}) — {', '.join(selected) if selected else 'none'}")
+        print(f"  {r['plan_line']}")
     print("Top sites (primary sheet):")
     for s in sites[:10]:
         print(f"  {s['site_id']} [{s['severity']}] risk={s['risk_score']} "
@@ -298,6 +331,10 @@ def build_parser():
     ap.add_argument("--max-grade", type=parse_max_grade, default=DEFAULT_MAX_GRADE,
                     help="grade QC clamp in percent after a 3-point median (default 12); "
                          "'off' disables grade QC")
+    ap.add_argument("--power-fatal", type=parse_power, default=DEFAULT_POWER_FATAL,
+                    help="Power Model exponent for fatal crashes (default 4; reported metric only)")
+    ap.add_argument("--power-serious", type=parse_power, default=DEFAULT_POWER_SERIOUS,
+                    help="Power Model exponent for serious-injury crashes (default 3; reported only)")
     ap.add_argument("--crash-csv", default=None,
                     help="optional iRAD/eDAR crash CSV (lat,lon,year,severity); fatal/grievous "
                          "crashes within 250 m add +5 risk each (max +20). Off unless passed")

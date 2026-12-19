@@ -21,17 +21,22 @@ plan.**
 
 ## Key results (real runs, offline data)
 
-| Corridor | Type | Length | Dry High-risk | Wet High-risk | Sites | Indicative budget | Grade-QC clamped pts |
-|---|---|---|---|---|---|---|---|
-| NH-55 Dhenkanal–Angul | Upgraded, divided NH | 175.6 km* | 1 | 2 | 5 | ₹3,54,000 | 63 |
-| SH-65 Nayagarh | Undivided 2-lane rural SH | 63.0 km | 0 | 0 | 16 | ₹10,72,000 | 65 |
-| NH-26 Koraput–Jeypore | Hilly ghat NH (594–935 m) | 53.1 km | 2 | 2 (+3 sites wet) | 7 | ₹4,56,000 | 211 |
+| Corridor | Type | Length | Dry High-risk | Wet High-risk | Sites | Indicative budget | Grade-QC clamped pts | Exp. fatal reduction (model)† |
+|---|---|---|---|---|---|---|---|---|
+| NH-55 Dhenkanal–Angul | Upgraded, divided NH | 175.6 km* | 1 | 2 | 5 | ₹3,54,000 | 63 | 31.7% (4 open-road sites; +1 junction-review excluded) |
+| SH-65 Nayagarh | Undivided 2-lane rural SH | 63.0 km | 0 | 0 | 16 | ₹10,72,000 | 65 | 32.5% (7 sites) |
+| NH-26 Koraput–Jeypore | Hilly ghat NH (594–935 m) | 53.1 km | 2 | 2 (+3 sites wet) | 7 | ₹4,56,000 | 211 | 29.1% (7 sites) |
 
 \* dual-carriageway centreline sum. Monsoon (wet) mode drops friction f 0.15 → 0.10.
 Grade-QC clamped pts = resampled profile points whose SRTM approach grade still exceeded ±12%
 after a 3-point median (DEM cliff spill, flagged for field verification). These numbers are
 pinned by `tests/golden_results.json`, and every run writes a `run_manifest.json` with the
 SHA-256 of each input cache.
+† Mean expected fatal-crash reduction at the funded open-road sites of each corridor's
+₹5,00,000 plan, from the Nilsson Power Model with the speed reduction derived from each
+package's CMF. A model estimate, not observed crashes: see
+[Limitations & failure modes](#limitations--failure-modes) and the "Speed-to-harm estimate"
+section of each `limitations_and_validation.md`.
 
 **Headline findings**
 
@@ -59,7 +64,7 @@ cd rural-speed-auditor
 # 2. Install the 3 lightweight dependencies (no GDAL/GeoPandas needed)
 pip install -r requirements.txt
 
-# 3. Verify everything passes locally (52 tests, incl. golden regression)
+# 3. Verify everything passes locally (74 tests, incl. golden regression)
 python -m pytest tests/ -q
 
 # 4. Run the full offline 3-corridor demo (no internet / API keys required)
@@ -97,7 +102,7 @@ Online mode (default fetch) refreshes the Overpass/elevation caches automaticall
 
 | File | Contents |
 |---|---|
-| `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS + Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, grade, `approach_direction`, `grade_clamped`, `risk_score_modelled`, `crash_count_250m`, `crash_uplift`, CMF, IRC codes, cost (INR), `within_budget` |
+| `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS + Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, grade, `approach_direction`, `grade_clamped`, `risk_score_modelled`, `crash_count_250m`, `crash_uplift`, CMF, `v_after_kmh`, `expected_fatal_reduction_pct` / `expected_serious_reduction_pct` (+ low/high), `speed_source`, IRC codes, cost (INR), `within_budget` |
 | `corridor_audit_map.html` | Interactive Folium map (< 0.3 MB): colour-coded speed profile, clickable site markers, legend + summary |
 | `pwd_audit_brief.html` | Printable PWD field dossier: summary, IRC-tagged BoQ, per-site inspection checkboxes |
 | `corridor_audit.kml` | Google Earth / field-app export (stdlib XML, zero dependencies) |
@@ -140,6 +145,13 @@ SSD    = 0.278 * V * 2.5 + V^2 / (254 * (f_long + G))
   250 m (max +20), shown next to `risk_score_modelled`
 - **Budget:** exact 0/1 knapsack in ₹1,000 units maximising Σ risk × CMF mid-point; open-road
   sites are optimised first, junction-review sites only compete for the remaining budget
+- **Expected fatal/serious reduction (reported only, never ranked):** Nilsson Power Model
+  `1 − (v_after/v_before)^p`, p = 4 fatal / 3 serious (`--power-fatal`, `--power-serious`).
+  The mean-speed reduction is *derived from the package CMF* by reading it as an all-injury
+  reduction with exponent 2 (`v_after = v_before·√(1 − CMF)`), so it is inferred, not
+  measured, and not independent of the CMF; the percentage is `1 − (1 − CMF)^(p/2)` per
+  package. The plan figure averages funded open-road sites only. Pilot KPI: measured V85
+  before/after 30 days vs predicted `v_after_kmh`.
 
 **Smoothing/false-positive controls:** <5 m dedupe → centripetal Catmull-Rom (loop-free at
 sharp vertices) → Gaussian moving average (σ ≈ 30 m, window 140 m) → median-of-5 radius
@@ -158,7 +170,8 @@ python audit.py --offline --crash-csv path/to/irad_export.csv         # crash-hi
 
 Key flags: `--corridor`, `--budget <INR>`, `--scenario dry|wet|compare`,
 `--ref`/`--all-roads`, `--bbox s,w,n,e`, `--upstream-nh/sh`, `--superelevation`,
-`--friction`, `--max-grade <pct|off>`, `--crash-csv`, `--elevation-csv`,
+`--friction`, `--max-grade <pct|off>`, `--crash-csv`, `--power-fatal`, `--power-serious`,
+`--elevation-csv`,
 `--validate/--no-validate`, `--output-dir`.
 
 Crash history is **never** applied unless `--crash-csv` is passed. The only crash file in
@@ -177,7 +190,8 @@ src/crash_history.py        optional iRAD/eDAR crash CSV loader + capped risk up
 src/map_renderer.py         CSV/JSON, Folium map, KML, PWD brief, limitations report, run manifest
 src/validation.py           ground-truth spot-check precision scoring
 tests/                      physics, grade QC, two-way grade, knapsack, crash history,
-                            manifest, golden regression, KML, brief (52 tests)
+                            manifest, golden regression, power model, plan metric,
+                            KML, brief (74 tests)
 data/                       committed Overpass + elevation caches (offline reproducibility)
 docs/spotcheck/             annotated satellite mosaics for ground-truth verification
 output/                     generated sheets, maps, KML, briefs (per corridor)
@@ -188,13 +202,17 @@ No GDAL/GeoPandas; setup runs in under a minute on Windows/Linux.
 
 ## Validation (honest accuracy)
 
-`--validate` scores flagged sites against `data/ground_truth_spotcheck.csv` — 15 sites
-manually inspected on satellite imagery (Google satellite + annotated Esri mosaics in
-`docs/spotcheck/`):
+`--validate` scores flagged sites against `data/ground_truth_spotcheck.csv` — 20 sites
+manually inspected: 18 on satellite imagery (Google satellite + annotated Esri mosaics in
+`docs/spotcheck/`) and 2 on Google Street View (Sep 2025 capture), where satellite was
+inconclusive.
+**Overall: 19/20 confirmed (95.0% precision).**
 
 - **NH-55: 80% precision** (4/5 confirmed; the 1 miss is the Dhenkanal junction artefact,
   correctly demoted to `needs_junction_review`)
 - **SH-65: 100% precision** (10/10 confirmed)
+- **NH-26: 100% precision** (5/5 confirmed: 3 on satellite, 2 on Street View where canopy
+  or town density made satellite inconclusive)
 - `already_signed` is 0 in the current set — signage cannot be verified from satellite
   alone and requires Street View/field inspection (stated explicitly in every report)
 
@@ -215,9 +233,14 @@ carriageway.
 - Superelevation and upstream speeds are **design defaults, not surveyed values**
   (no measured 85th-percentile speeds or cross-fall).
 - Settlement proximity is **centroid-based**; school-zone peak timings are not modelled.
+- **Expected fatal/serious reductions are model estimates**, not observed crashes: the
+  speed drop is inferred from the package CMF (Power Model exponent 2), assumes the treatment
+  works through speed alone, and uses design upstream speeds. The pilot's measured V85
+  before/after calibrates it.
 - Ranking is by **modelled physics** unless an iRAD/eDAR export is passed via `--crash-csv`;
   iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR
   location. Costs are indicative SoR magnitudes, not tender estimates.
+- **Town sections:** Inside towns (e.g. NH-26 RSH-002, Koraput), the corridor-default approach speed overstates ΔV; the real hazard there is two-wheeler/pedestrian conflict at a junction-bend. Settlement-aware approach speeds are a planned fix.
 - **Grade QC clamps, it does not measure:** a genuinely >12% hairpin approach is held at 12%
   and flagged `grade_clamped`, so verify those sites on site (or use `--max-grade off`).
 
@@ -225,10 +248,9 @@ carriageway.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next tasks ready to pick up right now:
 
-1. **Verify NH-26 Koraput Ghat spot-checks (highest priority, ~10 min):** `data/ground_truth_spotcheck.csv` currently covers NH-55 (4/5) and SH-65 (10/10), with 0 rows for `ghat_nh26_koraput`. Inspect the top 5 sites and append rows to `data/ground_truth_spotcheck.csv`, then run `python audit.py --offline --corridor ghat_nh26_koraput --validate`.
-2. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
-3. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
-4. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
+1. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
+2. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
+3. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
 
 ## Data credits
 

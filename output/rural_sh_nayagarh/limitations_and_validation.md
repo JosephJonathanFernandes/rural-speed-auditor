@@ -81,6 +81,17 @@ Auto-generated data-quality report for this audit run. Read before acting on any
 9. **Crash history is optional:** unless `--crash-csv` is passed, sites are ranked by modelled physics only. With an iRAD/eDAR export, each fatal/grievous crash within 250 m adds +5 risk points (max +20); iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR location.
 10. **Costs are indicative SoR estimates:** ±~30% depending on district schedule, embankment/visibility-clearing works, and GST/contingency treatment. Not a tender estimate.
 
+## Speed-to-harm estimate (Power Model)
+- Expected fatal/serious reductions use the Nilsson Power Model with exponents 4 (fatal) and 3 (serious); change them with --power-fatal / --power-serious. They are reported only and never change ranking or budget selection.
+- The mean-speed reduction at each site is derived from its package CMF by reading the CMF as an all-injury crash reduction with Power Model exponent 2: v_after = v_before x sqrt(1 - CMF). The speed reduction is inferred, not measured, and the estimate is not independent of the CMF: it re-expresses it, assuming the treatment works through speed alone.
+- Hence expected reduction = 1 - (1 - CMF)^(p/2): identical for every site with the same package; site speed (v_before = assumed upstream speed) only sets the predicted v_after_kmh.
+- These are model estimates, not observed crashes. A pilot's before/after V85 measurements calibrate them (see Pilot KPIs).
+- Plan-level figure: Selected ₹5,00,000 plan: mean expected fatal-crash reduction 32.5% at 7 open-road sites
+
+## Pilot KPIs
+- Primary KPI: 85th-percentile speed (V85) at each treated site, measured with a radar gun before treatment and 30 days after, compared with the site's predicted v_after_kmh.
+- Long-term KPI: fatal + grievous iRAD/eDAR crashes within 250 m of each treated site over 3 years, re-assessed by re-running with --crash-csv.
+
 ## Recommended validation before PWD sanction
 - Joint site visit (PWD + District Road Safety Committee) for every High site; photograph approach visibility and existing signage.
 - Spot speed survey (85th percentile) on approaches to High/Medium sites.
