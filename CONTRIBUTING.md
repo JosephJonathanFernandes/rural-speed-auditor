@@ -48,15 +48,15 @@ Every file has one clear job:
 
 ## 3. Recommended Next Steps (Pick Any Task)
 
-### Task A — Spot-check NH-26 Koraput Ghat *(Easiest, ~10 mins, zero Python required)*
-Right now `data/ground_truth_spotcheck.csv` has 15 verified sites (5 on NH-55, 10 on SH-65) and **0 rows for `ghat_nh26_koraput`**.
-1. Open `output/ghat_nh26_koraput/pwd_intervention_sheet.csv` (or `submission/assets/nh26_satellite_check.html` if available locally).
-2. Click the Google Maps link for `RSH-001` through `RSH-005` in satellite view.
-3. Append one row per site to `data/ground_truth_spotcheck.csv` using labels:
+### Task A — Street View signage check *(Easiest, ~10 mins, zero Python required)*
+NH-26 is now verified: `data/ground_truth_spotcheck.csv` has 20 sites (5 NH-55, 10 SH-65, 5 NH-26), 19 confirmed. The remaining gap is signage: `already_signed` is still 0 because boards cannot be seen from satellite imagery.
+1. Open any corridor's `pwd_intervention_sheet.csv`.
+2. Open each site's Google Maps link in Street View and look for existing advance warning boards, chevrons, barriers or mirrors.
+3. Update the site's row in `data/ground_truth_spotcheck.csv` using labels:
    - `confirmed_hazard` — real tight curve / village-school frontage visible
    - `osm_artifact` — straight road or ramp/digitising error
    - `already_signed` — only if verified via Street View or physical visit
-4. Run `python audit.py --offline --corridor ghat_nh26_koraput --validate` to see the updated precision score automatically!
+4. Run `python audit.py --offline --corridor all --validate` to see the updated precision scores automatically!
 
 ### Task B — Measured Operating Speeds *(Small Python PR)*
 Upstream speeds are corridor defaults (NH 80 / SH 70 km/h), not measured 85th-percentile speeds. (The SRTM cliff-spill guard that used to be listed here is done: see `clean_grades` in `src/elevation.py`.)

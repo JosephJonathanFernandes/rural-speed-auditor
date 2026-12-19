@@ -202,13 +202,16 @@ No GDAL/GeoPandas; setup runs in under a minute on Windows/Linux.
 
 ## Validation (honest accuracy)
 
-`--validate` scores flagged sites against `data/ground_truth_spotcheck.csv` — 15 sites
+`--validate` scores flagged sites against `data/ground_truth_spotcheck.csv` — 20 sites
 manually inspected on satellite imagery (Google satellite + annotated Esri mosaics in
-`docs/spotcheck/`):
+`docs/spotcheck/`), 2 of them also on Google Street View (Sep 2025 capture).
+**Overall: 19/20 confirmed (95.0% precision).**
 
 - **NH-55: 80% precision** (4/5 confirmed; the 1 miss is the Dhenkanal junction artefact,
   correctly demoted to `needs_junction_review`)
 - **SH-65: 100% precision** (10/10 confirmed)
+- **NH-26: 100% precision** (5/5 confirmed on satellite;
+  RSH-002 and RSH-003 also checked on Street View)
 - `already_signed` is 0 in the current set — signage cannot be verified from satellite
   alone and requires Street View/field inspection (stated explicitly in every report)
 
@@ -236,6 +239,7 @@ carriageway.
 - Ranking is by **modelled physics** unless an iRAD/eDAR export is passed via `--crash-csv`;
   iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR
   location. Costs are indicative SoR magnitudes, not tender estimates.
+- **Town sections:** Inside towns (e.g. NH-26 RSH-002, Koraput), the corridor-default approach speed overstates ΔV; the real hazard there is two-wheeler/pedestrian conflict at a junction-bend. Settlement-aware approach speeds are a planned fix.
 - **Grade QC clamps, it does not measure:** a genuinely >12% hairpin approach is held at 12%
   and flagged `grade_clamped`, so verify those sites on site (or use `--max-grade off`).
 
@@ -243,10 +247,9 @@ carriageway.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next tasks ready to pick up right now:
 
-1. **Verify NH-26 Koraput Ghat spot-checks (highest priority, ~10 min):** `data/ground_truth_spotcheck.csv` currently covers NH-55 (4/5) and SH-65 (10/10), with 0 rows for `ghat_nh26_koraput`. Inspect the top 5 sites and append rows to `data/ground_truth_spotcheck.csv`, then run `python audit.py --offline --corridor ghat_nh26_koraput --validate`.
-2. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
-3. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
-4. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
+1. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
+2. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
+3. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
 
 ## Data credits
 

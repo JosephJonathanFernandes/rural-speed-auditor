@@ -62,8 +62,8 @@
     {
       "role": "ground_truth",
       "path": "data/ground_truth_spotcheck.csv",
-      "sha256": "a969f869aa2cbe2494afefaddd58a5f92892cf2dcbd09b3a4a1ce8d56d601bed",
-      "bytes": 2072
+      "sha256": "e20a31a648bd0c9d25ddf4df67df8c0b9f69d76c5da2ddadcb74191100f969fe",
+      "bytes": 3243
     }
   ],
   "counts": {

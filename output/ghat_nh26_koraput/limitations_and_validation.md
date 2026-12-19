@@ -46,7 +46,10 @@ Auto-generated data-quality report for this audit run. Read before acting on any
 - `night_visibility_flag`: required SSD at V_upstream > 65 m low-beam range on a hazard segment without OSM `lit=yes`
 
 ## Spot-Check Precision & Failure Breakdown (ground truth)
-- Spot-check: no ground-truth rows matched for ghat_nh26_koraput (see data/ground_truth_spotcheck.csv)
+- inspected_sites: 5 (confirmed_hazard=5, already_signed=0, osm_artifact=0)
+- precision_all (confirmed/inspected): 100.0%
+- precision_decisive (confirmed/(confirmed+osm_artifact)): 100.0%
+- Note: signage cannot be verified from satellite imagery alone; already_signed requires Street View/field inspection (0 in current GT set).
 
 
 ## OSM tag completeness on highway ways

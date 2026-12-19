@@ -14,3 +14,8 @@ rural_sh_nayagarh,RSH-007,20.444835,85.455389,confirmed_hazard,esri_mosaic,SH-65
 rural_sh_nayagarh,RSH-008,20.446460,85.118573,confirmed_hazard,esri_mosaic,Village-entry approach: Kamaladeipur ~200m west along SH-65
 rural_sh_nayagarh,RSH-009,20.445436,85.466783,confirmed_hazard,esri_mosaic,SH-65 through dense town frontage
 rural_sh_nayagarh,RSH-010,20.418501,85.342123,confirmed_hazard,esri_mosaic,SH-65 at southern edge of settlement frontage
+ghat_nh26_koraput,RSH-001,18.844566,82.601175,confirmed_hazard,esri_mosaic,Visible ghat bend on NH-26 beside B Malilguda settlement; real -7.43% downhill approach
+ghat_nh26_koraput,RSH-002,18.813278,82.712739,confirmed_hazard,google_streetview,"NH-26 bend through Koraput town (Street View Sep 2025): real curve at a junction with heavy two-wheeler/pedestrian mix and market frontage; no curve warning or chevrons visible. Hazard is VRU conflict at low urban speed, so the 60 km/h approach assumption overstates delta-V here"
+ghat_nh26_koraput,RSH-003,18.839983,82.615734,confirmed_hazard,google_streetview,NH-26 hairpin on Jeypore ghat (Street View Sep 2025): sharp switchback with valley drop; existing W-beam crash barrier and convex mirror at apex but no chevrons or advance curve warning visible; mixed two-wheeler/auto traffic. Curve confirmed; grade is SRTM-clamped and needs survey
+ghat_nh26_koraput,RSH-004,18.844502,82.609178,confirmed_hazard,esri_mosaic,Switchback bend visible through forest canopy on NH-26 ghat section
+ghat_nh26_koraput,RSH-005,18.844841,82.605676,confirmed_hazard,esri_mosaic,Tight ghat bend visible; minor side track joins near the curve
