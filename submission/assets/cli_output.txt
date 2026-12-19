@@ -1,0 +1,95 @@
+﻿
+=== nh55_dhenkanal_angul: NH-55 Dhenkanal-Angul (upgraded, divided) ===
+Corridor: 17 stitched segments (175.6 km) | 213 settlements/schools | 8781 profile points | 600 elevation samples
+Flagged points: 174 -> Audit sites: 5 | Indicative total: INR 354,000 | Map: 0.20 MB
+Dry vs Wet/Night summary:
+  Scenario  Sites  High   Budget (INR)
+  Dry           5     1        354,000
+  Wet           5     2        400,000
+  Wet delta: +0 sites, +1 high-risk, +1 flagged points | Junction-review: 1 | Downhill-curve: 1
+  Budget INR 500,000: 5 sites selected (INR 354,000) — RSH-001, RSH-002, RSH-003, RSH-004, RSH-005
+Top sites (primary sheet):
+  RSH-001 [Medium] risk=62.7 dV=30.8 km/h R=86.6 m INR 52,000  https://www.google.com/maps?q=20.600579,85.642314
+  RSH-002 [Village Entry] risk=58.4 dV=14.5 km/h R=153.7 m INR 68,000  https://www.google.com/maps?q=20.638356,85.617918
+  RSH-003 [Village Entry] risk=31.9 dV=0 km/h R=335.1 m INR 68,000  https://www.google.com/maps?q=20.772420,85.403824
+  RSH-004 [Village Entry] risk=31.4 dV=0 km/h R=345.7 m INR 68,000  https://www.google.com/maps?q=20.641473,85.582502
+  RSH-005 [High] risk=90.0 dV=59.8 km/h R=14.6 m JUNCTION-REVIEW INR 98,000  https://www.google.com/maps?q=20.637628,85.615054
+Spot-Check Precision & Failure Breakdown:
+  inspected_sites: 5 (confirmed_hazard=4, already_signed=0, osm_artifact=1)
+  precision_all (confirmed/inspected): 80.0%
+  precision_decisive (confirmed/(confirmed+osm_artifact)): 80.0%
+    non-confirmed RSH-005 [osm_artifact]: Crosshair on near-straight NH segment; R=14.6m came from interchange ramp ~200m east - junction-review demotion correct
+  Note: signage cannot be verified from satellite imagery alone; already_signed requires Street View/field inspection (0 in current GT set).
+Wrote:
+  output\nh55_dhenkanal_angul\pwd_intervention_sheet.csv
+  output\nh55_dhenkanal_angul\pwd_intervention_sheet.json
+  output\nh55_dhenkanal_angul\corridor_audit_map.html
+  output\nh55_dhenkanal_angul\limitations_and_validation.md
+  output\nh55_dhenkanal_angul\corridor_audit.kml
+  output\nh55_dhenkanal_angul\pwd_audit_brief.html
+
+=== rural_sh_nayagarh: SH-65 Nayagarh (undivided 2-lane rural SH) ===
+Corridor: 1 stitched segments (63.0 km) | 162 settlements/schools | 3153 profile points | 167 elevation samples
+Flagged points: 438 -> Audit sites: 16 | Indicative total: INR 1,072,000 | Map: 0.15 MB
+Dry vs Wet/Night summary:
+  Scenario  Sites  High   Budget (INR)
+  Dry          16     0      1,072,000
+  Wet          17     0      1,124,000
+  Wet delta: +1 sites, +0 high-risk, +4 flagged points | Junction-review: 0 | Downhill-curve: 0
+  Budget INR 500,000: 7 sites selected (INR 460,000) — RSH-001, RSH-002, RSH-003, RSH-004, RSH-005, RSH-006, RSH-007
+Top sites (primary sheet):
+  RSH-001 [Medium] risk=55.2 dV=22.5 km/h R=80.9 m INR 52,000  https://www.google.com/maps?q=20.437478,85.433189
+  RSH-002 [Village Entry] risk=40.1 dV=0 km/h R=280.8 m INR 68,000  https://www.google.com/maps?q=20.402591,85.262305
+  RSH-003 [Village Entry] risk=36.9 dV=0 km/h R=229.8 m INR 68,000  https://www.google.com/maps?q=20.429329,85.164030
+  RSH-004 [Village Entry] risk=34.2 dV=0 km/h R=477.7 m INR 68,000  https://www.google.com/maps?q=20.414605,85.214896
+  RSH-005 [Village Entry] risk=33.1 dV=0 km/h R=307.1 m INR 68,000  https://www.google.com/maps?q=20.421786,85.187429
+  RSH-006 [Village Entry] risk=29.9 dV=0 km/h R=781.7 m INR 68,000  https://www.google.com/maps?q=20.445116,85.139397
+  RSH-007 [Village Entry] risk=29.8 dV=0 km/h R=790.7 m INR 68,000  https://www.google.com/maps?q=20.444835,85.455389
+  RSH-008 [Village Entry] risk=29.3 dV=0 km/h R=435.4 m INR 68,000  https://www.google.com/maps?q=20.446460,85.118573
+  RSH-009 [Village Entry] risk=29.2 dV=0 km/h R=564.7 m INR 68,000  https://www.google.com/maps?q=20.445436,85.466783
+  RSH-010 [Village Entry] risk=28.1 dV=0 km/h R=850.0 m INR 68,000  https://www.google.com/maps?q=20.418501,85.342123
+Spot-Check Precision & Failure Breakdown:
+  inspected_sites: 10 (confirmed_hazard=10, already_signed=0, osm_artifact=0)
+  precision_all (confirmed/inspected): 100.0%
+  precision_decisive (confirmed/(confirmed+osm_artifact)): 100.0%
+  Note: signage cannot be verified from satellite imagery alone; already_signed requires Street View/field inspection (0 in current GT set).
+Wrote:
+  output\rural_sh_nayagarh\pwd_intervention_sheet.csv
+  output\rural_sh_nayagarh\pwd_intervention_sheet.json
+  output\rural_sh_nayagarh\corridor_audit_map.html
+  output\rural_sh_nayagarh\limitations_and_validation.md
+  output\rural_sh_nayagarh\corridor_audit.kml
+  output\rural_sh_nayagarh\pwd_audit_brief.html
+
+=== ghat_nh26_koraput: NH-26 Koraput-Jeypore Ghat (hilly 2-lane) ===
+Corridor: 4 stitched segments (53.1 km) | 1512 settlements/schools | 2658 profile points | 205 elevation samples
+Flagged points: 22 -> Audit sites: 7 | Indicative total: INR 456,000 | Map: 0.16 MB
+Dry vs Wet/Night summary:
+  Scenario  Sites  High   Budget (INR)
+  Dry           7     2        456,000
+  Wet          10     2        612,000
+  Wet delta: +3 sites, +0 high-risk, +19 flagged points | Junction-review: 0 | Downhill-curve: 3
+  Budget INR 500,000: 7 sites selected (INR 456,000) — RSH-003, RSH-004, RSH-001, RSH-005, RSH-006, RSH-007, RSH-002
+Top sites (primary sheet):
+  RSH-001 [High] risk=80.0 dV=24.2 km/h R=45.9 m INR 98,000  https://www.google.com/maps?q=18.844566,82.601175
+  RSH-002 [High] risk=66.5 dV=20.2 km/h R=56.6 m INR 98,000  https://www.google.com/maps?q=18.813278,82.712739
+  RSH-003 [Medium] risk=66.2 dV=23.5 km/h R=47.6 m INR 52,000  https://www.google.com/maps?q=18.839983,82.615734
+  RSH-004 [Medium] risk=64.7 dV=21.9 km/h R=52.1 m INR 52,000  https://www.google.com/maps?q=18.844502,82.609178
+  RSH-005 [Medium] risk=58.3 dV=25.9 km/h R=41.5 m INR 52,000  https://www.google.com/maps?q=18.844841,82.605676
+  RSH-006 [Medium] risk=58.1 dV=25.7 km/h R=42.1 m INR 52,000  https://www.google.com/maps?q=18.842757,82.603705
+  RSH-007 [Medium] risk=54.6 dV=21.8 km/h R=52.2 m INR 52,000  https://www.google.com/maps?q=18.839490,82.611247
+Spot-Check Precision & Failure Breakdown:
+  Spot-check: no ground-truth rows matched for ghat_nh26_koraput (see data/ground_truth_spotcheck.csv)
+Wrote:
+  output\ghat_nh26_koraput\pwd_intervention_sheet.csv
+  output\ghat_nh26_koraput\pwd_intervention_sheet.json
+  output\ghat_nh26_koraput\corridor_audit_map.html
+  output\ghat_nh26_koraput\limitations_and_validation.md
+  output\ghat_nh26_koraput\corridor_audit.kml
+  output\ghat_nh26_koraput\pwd_audit_brief.html
+
+=== Side-by-side corridor comparison ===
+  Corridor                                          km  DryHi  WetHi  DrySites     BudgetDry
+  NH-55 Dhenkanal-Angul (upgraded, divided)      175.6      1      2         5       354,000
+  SH-65 Nayagarh (undivided 2-lane rural SH)      63.0      0      0        16     1,072,000
+  NH-26 Koraput-Jeypore Ghat (hilly 2-lane)       53.1      2      2         7       456,000

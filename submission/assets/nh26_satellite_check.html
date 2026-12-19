@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NH-26 Koraput Ghat — Top 5 Satellite Verification</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 22px 26px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; font-weight: 800; }
+  header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.high { border-color: #ef4444; }
+  .lmap { width: 100%; height: 240px; background: #0b1220; }
+  .body { padding: 12px 14px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .pill { font-size: 10.5px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+  .pill.high { background: #991b1b; color: #fee2e2; }
+  .pill.med { background: #92400e; color: #fef3c7; }
+  .metrics { color: #5eead4; font-weight: 600; font-size: 12px; }
+  .meta { color: #cbd5e1; font-size: 11.5px; }
+  .meta a { color: #5eead4; text-decoration: none; }
+  .note { color: #fde68a; font-size: 11.5px; line-height: 1.4; }
+  footer { margin-top: 18px; font-size: 11.5px; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>NH-26 Koraput–Jeypore Ghat — Top 5 Satellite Verification</h1>
+    <p>Zoom-17 Esri World Imagery for rapid 60-second visual confirmation of <code>output/ghat_nh26_koraput/pwd_intervention_sheet.csv</code></p>
+  </div>
+  <div style="font-size:12px;color:#cbd5e1;">Team: <strong>WizCoders</strong> · 53.1 km hilly 2-lane NH</div>
+</header>
+<section class="grid" id="cards"></section>
+<footer>Imagery: Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community · © OpenStreetMap contributors (ODbL)</footer>
+<script>
+const SITES = [
+  { id: "RSH-001", sev: "High", cls: "high", color: "#ef4444", lat: 18.844566, lon: 82.601175, risk: 80.0, r: 45.9, vup: 60, vsafe: 35.8, dv: 24.2, grade: "-7.43%", note: "Downhill curve near B Malilguda (169 m)." },
+  { id: "RSH-002", sev: "High", cls: "high", color: "#ef4444", lat: 18.813278, lon: 82.712739, risk: 66.5, r: 56.6, vup: 60, vsafe: 39.8, dv: 20.2, grade: "+3.50%", note: "Tight curve near Polizeiakademie (168 m)." },
+  { id: "RSH-003", sev: "Medium", cls: "med", color: "#f59e0b", lat: 18.839983, lon: 82.615734, risk: 66.2, r: 47.6, vup: 60, vsafe: 36.5, dv: 23.5, grade: "-67.66%", note: "SRTM 30 m DEM cliff spillover at switchback (vs. IRC:73 7-8% limit); clamp/fuse PWD survey." },
+  { id: "RSH-004", sev: "Medium", cls: "med", color: "#f59e0b", lat: 18.844502, lon: 82.609178, risk: 64.7, r: 52.1, vup: 60, vsafe: 38.1, dv: 21.9, grade: "-13.93%", note: "Downhill switchback approach." },
+  { id: "RSH-005", sev: "Medium", cls: "med", color: "#f59e0b", lat: 18.844841, lon: 82.605676, risk: 58.3, r: 41.5, vup: 60, vsafe: 34.1, dv: 25.9, grade: "+10.89%", note: "Tight ghat bend (R = 41.5 m)." }
+];
+
+const container = document.getElementById("cards");
+SITES.forEach((s, i) => {
+  const divId = `nh26_map_${i}`;
+  const gmaps = `https://www.google.com/maps?q=${s.lat.toFixed(6)},${s.lon.toFixed(6)}`;
+  const card = document.createElement("article");
+  card.className = `card ${s.cls}`;
+  card.innerHTML = `
+    <div id="${divId}" class="lmap"></div>
+    <div class="body">
+      <div class="top">
+        <strong>NH-26 · ${s.id} (Risk ${s.risk.toFixed(1)})</strong>
+        <span class="pill ${s.cls}">${s.sev}</span>
+      </div>
+      <div class="metrics">R = ${s.r} m · Vup ${s.vup} → Vsafe ${s.vsafe} km/h · ΔV ${s.dv} km/h · Grade ${s.grade}</div>
+      <div class="meta">${s.lat.toFixed(6)}, ${s.lon.toFixed(6)} · <a href="${gmaps}" target="_blank">Google Maps</a></div>
+      <div class="note">${s.note}</div>
+    </div>`;
+  container.appendChild(card);
+
+  const map = L.map(divId, { zoomControl: true, attributionControl: false }).setView([s.lat, s.lon], 17);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }).addTo(map);
+  L.circle([s.lat, s.lon], { color: s.color, weight: 2.5, fillColor: s.color, fillOpacity: 0.16, radius: 50 }).addTo(map);
+  L.circleMarker([s.lat, s.lon], { color: "#fff", weight: 2, fillColor: s.color, fillOpacity: 1, radius: 7 }).addTo(map);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rural-speed-auditor — Road Safety Hackathon 2027 Pitch Deck</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #0f172a;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    margin: 0 auto 24px auto;
+    padding: 0.52in 0.65in 0.45in 0.65in;
+    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+    break-after: page;
+  }
+  @media print {
+    html, body { background: #ffffff; }
+    .slide { margin: 0; box-shadow: none; }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+  /* Slide Chrome */
+  .kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #0f766e;
+    margin-bottom: 6px;
+  }
+  h2.slide-title {
+    font-size: 29px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+  }
+  /* Title Slide */
+  .title-slide {
+    background: linear-gradient(135deg, #0b1220 0%, #102a43 58%, #0f766e 100%);
+    color: #ffffff;
+    justify-content: space-between;
+    padding: 0.72in 0.8in 0.55in 0.8in;
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(20, 184, 166, 0.2);
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    color: #99f6e4;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .title-slide h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 22px;
+    line-height: 1.05;
+  }
+  .title-slide .subtitle {
+    font-size: 24px;
+    color: #cbd5e1;
+    font-weight: 400;
+    margin-top: 14px;
+    max-width: 9.2in;
+    line-height: 1.35;
+  }
+  .title-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 38px;
+    padding: 18px 22px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .title-meta strong { display: block; color: #5eead4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  /* Layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-60-40 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; }
+  .grid-55-45 { display: grid; grid-template-columns: 1.22fr 1fr; gap: 20px; }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card-dark {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card-accent {
+    background: #f0fdfa;
+    border: 1px solid #5eead4;
+    border-left: 5px solid #0f766e;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card-warn {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #d97706;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card-red {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-left: 5px solid #dc2626;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h3, .card-dark h3, .card-accent h3, .card-warn h3, .card-red h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .big-stat {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.0;
+    color: #0f766e;
+  }
+  .big-stat.red { color: #dc2626; }
+  .big-stat.blue { color: #1d4ed8; }
+  .big-stat.amber { color: #d97706; }
+  .stat-label { font-size: 12.5px; color: #475569; margin-top: 6px; line-height: 1.35; }
+  ul.tight { margin-left: 18px; font-size: 13.5px; line-height: 1.5; color: #1e293b; }
+  ul.tight li { margin-bottom: 6px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 700;
+  }
+  td {
+    border-bottom: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pill-ok { background: #dcfce7; color: #166534; }
+  .pill-warn { background: #fef3c7; color: #92400e; }
+  .pill-bad { background: #fee2e2; color: #991b1b; }
+  .pill-info { background: #dbeafe; color: #1e40af; }
+  /* Pipeline */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 12px 0 18px 0;
+  }
+  .pipe-step {
+    background: #f8fafc;
+    border: 1px solid #94a3b8;
+    border-top: 4px solid #0f766e;
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+  }
+  .pipe-step .step-num {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0f766e;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .pipe-step h4 { font-size: 13.5px; margin: 4px 0 6px 0; color: #0f172a; }
+  .pipe-step p { font-size: 11.5px; color: #475569; line-height: 1.4; }
+  .eq-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+  .img-frame {
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .img-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .img-cap {
+    font-size: 11px;
+    color: #475569;
+    padding: 4px 8px;
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+  }
+  .small { font-size: 12px; color: #475569; line-height: 1.45; }
+  code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.92em; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1: TITLE ==================== -->
+<section class="slide title-slide">
+  <div>
+    <span class="badge">Theme 01: Safer Speeds on Rural Roads and Highways — Road Safety Hackathon 2027</span>
+    <h1>rural-speed-auditor</h1>
+    <p class="subtitle">Automated, offline-first rural speed-transition auditing for Indian highways — turning raw OpenStreetMap geometry and elevation into ranked, IRC-tagged PWD work orders.</p>
+  </div>
+  <div>
+    <div class="title-meta">
+      <div><strong>Team · WizCoders</strong>Joseph Jonathan Fernandes, Johann Pereira</div>
+      <div><strong>Repository (Open Source · MIT)</strong>https://github.com/JosephJonathanFernandes/rural-speed-auditor</div>
+      <div><strong>Built For</strong>Odisha Works Dept (PWD) · NHAI · District Road Safety Committees</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:11.5px;color:#94a3b8;">
+      <span>IIT Madras CoERS / PanIIT Odisha Summit</span>
+      <span>Proof of Concept · 27 Passing Tests · ₹0 Software Cost</span>
+      <span>Slide 1 / 9</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: NOVELTY FIRST ==================== -->
+<section class="slide">
+  <div class="kicker">01 · Novelty First</div>
+  <h2 class="slide-title">Why Driver Apps Fail on Rural Roads — and Why Infrastructure Triage Is New</h2>
+  <div class="grid-2" style="margin-bottom:18px;">
+    <div class="card-red">
+      <h3>Why Reactive Driver Apps Fall Short</h3>
+      <ul class="tight">
+        <li><strong>Requires adoption &amp; signal:</strong> Rural riders, cyclists, and pedestrians have zero protection from an alert on someone else's phone.</li>
+        <li><strong>Warns, never fixes:</strong> Does not give District Road Safety Committees (DRSCs) a ranked, costed sign-and-rumble-strip work order.</li>
+        <li><strong>Blind to sparse map tags:</strong> Relies on statutory speed tags that are missing on <strong>100%</strong> of our audited Odisha highway segments.</li>
+      </ul>
+    </div>
+    <div class="card-accent">
+      <h3>What Makes <code>rural-speed-auditor</code> Novel</h3>
+      <ul class="tight">
+        <li><strong>Infrastructure-first triage:</strong> Fixes the physical road (chevrons, rumble strips, gateways) for <em>every</em> road user — day, night, or offline.</li>
+        <li><strong>Anti-artefact geometry + grade physics:</strong> Centripetal Catmull-Rom smoothing + 80 m chord + elevation-grade SSD + monsoon wet-friction delta.</li>
+        <li><strong>CMF budget optimiser:</strong> Converts hazards directly into <strong>IRC:67-2022 / IRC:99-2018</strong> BoQ packages ranked by risk-reduction per lakh.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:10px;">Engineering Comparison</h3>
+    <table>
+      <tr>
+        <th style="width:26%;">Capability</th>
+        <th style="width:24%;">Typical Driver Alert App</th>
+        <th style="width:24%;">Manual Highway RSA</th>
+        <th style="width:26%;">rural-speed-auditor</th>
+      </tr>
+      <tr>
+        <td><strong>Protects non-smartphone VRUs</strong></td>
+        <td><span class="pill pill-bad">No</span></td>
+        <td><span class="pill pill-ok">Yes</span></td>
+        <td><span class="pill pill-ok">Yes (fixes the road)</span></td>
+      </tr>
+      <tr>
+        <td><strong>Time to screen ~290 km</strong></td>
+        <td>N/A (per-trip only)</td>
+        <td>Weeks + field vehicle</td>
+        <td><span class="pill pill-ok">~1 min offline CLI</span></td>
+      </tr>
+      <tr>
+        <td><strong>Monsoon wet-friction &amp; downhill SSD</strong></td>
+        <td><span class="pill pill-bad">No</span></td>
+        <td>Partial / subjective</td>
+        <td><span class="pill pill-ok">Automated (f: 0.15→0.10)</span></td>
+      </tr>
+      <tr>
+        <td><strong>IRC:67/99 BoQ + ₹5L optimiser + KML</strong></td>
+        <td><span class="pill pill-bad">No</span></td>
+        <td>Manual spreadsheet</td>
+        <td><span class="pill pill-ok">One-command export</span></td>
+      </tr>
+    </table>
+  </div>
+  <div class="footer"><span>rural-speed-auditor · Theme 01</span><span>Slide 2 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 3: PROBLEM & EVIDENCE ==================== -->
+<section class="slide">
+  <div class="kicker">02 · The Problem &amp; Evidence</div>
+  <h2 class="slide-title">Speed Inconsistencies Kill — and Map Safety Tags Are Nearly Absent</h2>
+  <div class="grid-4" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="big-stat red">70.8%</div>
+      <div class="stat-label">Share of India's road deaths occurring on <strong>rural roads</strong> (2024 stats, Hackathon Brief).</div>
+    </div>
+    <div class="card">
+      <div class="big-stat amber">70%</div>
+      <div class="stat-label">Share of fatalities linked to <strong>speeding</strong> (2024 stats, Hackathon Brief).</div>
+    </div>
+    <div class="card">
+      <div class="big-stat blue">100%</div>
+      <div class="stat-label">Audited highway segments <strong>missing <code>maxspeed</code> tags</strong> across all 3 Odisha corridors.</div>
+    </div>
+    <div class="card">
+      <div class="big-stat">0%</div>
+      <div class="stat-label">Audited highway segments with <strong><code>traffic_calming</code> tags</strong> in OpenStreetMap.</div>
+    </div>
+  </div>
+  <div class="grid-60-40">
+    <div class="card">
+      <h3 style="margin-bottom:10px;">OSM Safety-Tag Blind Spots (Measured Directly from Cache)</h3>
+      <table>
+        <tr><th>Corridor</th><th class="num">Missing <code>maxspeed</code></th><th class="num">Missing <code>surface</code></th><th class="num">Missing <code>name</code></th><th class="num"><code>traffic_calming</code></th></tr>
+        <tr><td><strong>NH-55</strong> Dhenkanal–Angul</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num">5.9%</td><td class="num">0.0%</td></tr>
+        <tr><td><strong>SH-65</strong> Nayagarh (2-lane)</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num">0.0%</td><td class="num">0.0%</td></tr>
+        <tr><td><strong>NH-26</strong> Koraput Ghat</td><td class="num">100.0%</td><td class="num">75.0%</td><td class="num">100.0%</td><td class="num">0.0%</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px;">Because statutory limits and calming tags are absent, you <strong>cannot</strong> simply query a map for "unsafe speed zones." You must compute safe operating speed from the physical geometry and elevation profile.</p>
+    </div>
+    <div class="card-dark">
+      <h3 style="color:#5eead4;margin-bottom:10px;">The Core Engineering Failure</h3>
+      <ul class="tight" style="color:#e2e8f0;">
+        <li><strong>Abrupt curves:</strong> High upstream speed meets a tight radius with no chevron or advance board.</li>
+        <li><strong>Unbuffered village/school entries:</strong> 70–80 km/h highway traffic enters dense frontage without rumble strips or gateways.</li>
+        <li><strong>Compounding slopes &amp; rain:</strong> Downhill grades lengthen braking distance while monsoon rain cuts lateral friction.</li>
+      </ul>
+      <div style="margin-top:14px;padding:10px 12px;background:rgba(20,184,166,0.16);border-radius:8px;font-size:12px;color:#99f6e4;">
+        <strong>Median OSM node spacing:</strong> 56.8 m (NH-55), 97.2 m (SH-65), 20.1 m (NH-26). Raw vertices require smoothing before radius calculation.
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Sources: Hackathon Brief (2024 Indian rural road stats) · output/*/limitations_and_validation.md</span><span>Slide 3 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 4: SOLUTION & IRC:73 PHYSICS ==================== -->
+<section class="slide">
+  <div class="kicker">03 · The Solution &amp; IRC:73 Physics</div>
+  <h2 class="slide-title">Offline-First Pipeline: From Raw Map Geometry to Ranked PWD BoQ</h2>
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="step-num">Step 1 · Ingest</div>
+      <h4>OSM + Elevation</h4>
+      <p>Overpass highway centrelines, villages/schools, plus Open-Meteo / SRTM elevation. Cached locally in <code>data/*.json</code>.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="step-num">Step 2 · Smooth</div>
+      <h4>Catmull-Rom (20 m)</h4>
+      <p>Centripetal Catmull-Rom + Gaussian window (σ≈30 m, 140 m) + median-of-5 radius + &gt;120° cusp guard.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="step-num">Step 3 · Physics</div>
+      <h4>IRC:73 + Grade SSD</h4>
+      <p>80 m chord circumcircle radius <code>R</code>, safe speed <code>V_safe</code>, downhill grade <code>G</code> in SSD, Dry vs. Wet friction.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="step-num">Step 4 · Triage</div>
+      <h4>Cluster &amp; Demote</h4>
+      <p>Dual-carriageway dedup (≤60 m), junction-review demotion (R&lt;25 m or degree≥3), risk score 0–100.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="step-num">Step 5 · Output</div>
+      <h4>PWD Package</h4>
+      <p>IRC:67/99 BoQ, greedy <code>--budget</code> optimiser, Folium map, printable brief, KML, validation report.</p>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div>
+      <div class="eq-box">
+        V_safe = √(127 · R · (e + f))&nbsp;&nbsp;&nbsp;&nbsp;[km/h, R in m]<br>
+        SSD&nbsp;&nbsp;&nbsp; = 0.278·V·2.5 + V² / (254 · (f_long + G))<br>
+        R&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = (a · b · c) / (4 · Area)&nbsp;&nbsp;[80 m chord]
+      </div>
+      <p class="small" style="margin-top:8px;">
+        <strong>Design defaults:</strong> <code>e = 0.07</code> superelevation · Dry <code>f = 0.15, f_long = 0.35</code> · Wet/Monsoon <code>f = 0.10, f_long = 0.25</code> · Night-visibility flag when required SSD &gt; 65 m low-beam range without OSM <code>lit=yes</code>.
+      </p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:6px;">Transparent Risk Score (0–100) &amp; Triggers</h3>
+      <ul class="tight" style="font-size:12.5px;">
+        <li><strong>Hazard triggers:</strong> ΔV &gt; 20 km/h (sustained), or V_upstream &gt; 65 km/h within 250 m of a village/school without calming tags.</li>
+        <li><strong>Downhill-curve compounding:</strong> approach grade ≤ −4% into ΔV ≥ 20 km/h curve adds <strong>+10 risk points</strong>.</li>
+        <li><strong>Weights:</strong> ΔV (45) + curve tightness (25) + settlement proximity (20) + missing tags (10).</li>
+        <li><strong>Minimal stack:</strong> only <code>requests</code>, <code>folium</code>, <code>pytest</code> — runs on any office laptop.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card-accent" style="padding:11px 16px;font-size:12.5px;">
+    <strong>False-positive discipline:</strong> Short isolated ramps (&lt;500 m) never flag; dual carriageways deduplicate within 60 m; tight junction artefacts (like NH-55 <code>RSH-005</code>, R=14.6 m) are automatically tagged <code>needs_junction_review</code> so genuine open-road curves rank first.
+  </div>
+  <div class="footer"><span>IRC:73-1980 · src/geometry_physics.py &amp; src/intervention_planner.py</span><span>Slide 4 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 5: PROOF ACROSS 3 CORRIDORS ==================== -->
+<section class="slide">
+  <div class="kicker">04 · Proof Across 3 Odisha Corridors</div>
+  <h2 class="slide-title">Real Offline Results: Divided NH vs. Undivided SH vs. Hilly Ghat</h2>
+  <table style="margin-bottom:14px;">
+    <tr>
+      <th>Corridor</th>
+      <th>Type</th>
+      <th class="num">Length</th>
+      <th class="num">Dry Sites</th>
+      <th class="num">Wet Sites</th>
+      <th class="num">Dry High → Wet High</th>
+      <th class="num">Downhill</th>
+      <th class="num">Dry Budget</th>
+      <th class="num">Wet Budget</th>
+      <th class="num">₹5L Selected</th>
+    </tr>
+    <tr>
+      <td><strong>NH-55</strong> Dhenkanal–Angul</td>
+      <td>Divided NH</td>
+      <td class="num">175.6 km*</td>
+      <td class="num">5</td>
+      <td class="num">5 (+0)</td>
+      <td class="num">1 → <strong>2 (+1)</strong></td>
+      <td class="num">1</td>
+      <td class="num">₹3,54,000</td>
+      <td class="num">₹4,00,000</td>
+      <td class="num">5 (₹3.54L)</td>
+    </tr>
+    <tr>
+      <td><strong>SH-65</strong> Nayagarh</td>
+      <td>Undivided 2-lane SH</td>
+      <td class="num">63.0 km</td>
+      <td class="num"><strong>16</strong></td>
+      <td class="num">17 (+1)</td>
+      <td class="num">0 → 0</td>
+      <td class="num">0</td>
+      <td class="num">₹10,72,000</td>
+      <td class="num">₹11,24,000</td>
+      <td class="num">7 (₹4.60L)</td>
+    </tr>
+    <tr>
+      <td><strong>NH-26</strong> Koraput–Jeypore</td>
+      <td>Hilly ghat 2-lane NH</td>
+      <td class="num">53.1 km</td>
+      <td class="num">7</td>
+      <td class="num"><strong>10 (+3)</strong></td>
+      <td class="num">2 → 2</td>
+      <td class="num"><strong>3</strong></td>
+      <td class="num">₹4,56,000</td>
+      <td class="num">₹6,12,000</td>
+      <td class="num">7 (₹4.56L)</td>
+    </tr>
+  </table>
+  <div style="text-align:center;margin-bottom:10px;">
+    <img src="assets/corridor_summary_chart.svg" alt="3-Corridor Summary Chart" style="width:100%;max-height:3.15in;object-fit:contain;">
+  </div>
+  <div class="grid-3">
+    <div class="card" style="padding:10px 14px;font-size:12px;"><strong>Rural SH density burden:</strong> 16 sites in 63 km (~1 per 3.9 km) — over 3× NH-55's total, led by 15 village/school entries.</div>
+    <div class="card" style="padding:10px 14px;font-size:12px;"><strong>Monsoon escalation:</strong> Wet friction doubles High sites on NH-55 (1→2) and adds +19 flagged points on NH-26 Ghat (22→41).</div>
+    <div class="card" style="padding:10px 14px;font-size:12px;"><strong>Night-visibility exposure:</strong> Required SSD exceeds 65 m low-beam range on <strong>28/28</strong> dry audit sites (no OSM <code>lit=yes</code>).</div>
+  </div>
+  <div class="footer"><span>*Dual-carriageway centreline sum · Run: python audit.py --offline --corridor all --budget 500000</span><span>Slide 5 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 6: ACTIONABLE PWD OUTPUTS ==================== -->
+<section class="slide">
+  <div class="kicker">05 · Actionable PWD Outputs</div>
+  <h2 class="slide-title">Built for District Engineers — Zero New Portal Required</h2>
+  <div class="grid-55-45" style="flex:1;min-height:0;">
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="img-frame" style="height:2.45in;">
+        <img src="assets/map_nh26_ghat.png" alt="NH-26 Ghat Folium Audit Map">
+      </div>
+      <div class="img-cap" style="margin-top:-12px;border-radius:0 0 8px 8px;border:1px solid #94a3b8;border-top:none;">
+        <strong>Interactive Folium Map (NH-26 Ghat, 0.16 MB):</strong> Colour-coded speed transitions, High/Medium markers, village/school dots, summary legend.
+      </div>
+      <div class="img-frame" style="height:2.15in;">
+        <img src="assets/map_nh55.png" alt="NH-55 Dhenkanal-Angul Folium Audit Map">
+      </div>
+      <div class="img-cap" style="margin-top:-12px;border-radius:0 0 8px 8px;border:1px solid #94a3b8;border-top:none;">
+        <strong>NH-55 Dhenkanal–Angul Map (0.20 MB):</strong> Divided highway curves, college/village entries &amp; junction-review marker.
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="img-frame" style="height:3.05in;">
+        <img src="assets/brief_nh55.png" alt="PWD Audit Brief NH-55" style="object-position:top left;">
+      </div>
+      <div class="img-cap" style="margin-top:-12px;border-radius:0 0 8px 8px;border:1px solid #94a3b8;border-top:none;">
+        <strong><code>pwd_audit_brief.html</code>:</strong> Printable DRSC dossier with itemized IRC:67/99 BoQ, spot-check score &amp; field checkboxes.
+      </div>
+      <div class="card-accent" style="padding:12px 14px;font-size:12px;">
+        <h3 style="margin-bottom:5px;font-size:13.5px;">Complete Per-Corridor Field Pack</h3>
+        <ul class="tight" style="font-size:12px;margin-left:16px;">
+          <li><code>corridor_audit.kml</code> — zero-dependency XML for Google Earth / mobile GPS inspection.</li>
+          <li><code>pwd_intervention_sheet.csv / .json</code> — GPS + Maps links, ΔV, radius, CMF, IRC codes, INR cost.</li>
+          <li><code>limitations_and_validation.md</code> — tag gaps &amp; precision.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Screenshots captured directly from output/*/corridor_audit_map.html &amp; pwd_audit_brief.html</span><span>Slide 6 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 7: IMPACT & BUDGET OPTIMIZER ROI ==================== -->
+<section class="slide">
+  <div class="kicker">06 · Impact &amp; Budget Optimiser ROI</div>
+  <h2 class="slide-title">Turning a ₹5 Lakh District Tranche into Ranked Safety Impact</h2>
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="kicker" style="margin-bottom:2px;">High Curve Package</div>
+      <div class="big-stat red" style="font-size:32px;">−16% to −25%</div>
+      <div class="stat-label">Curve crash reduction (FHWA CMF, mid 20.5%). Advance warning + chevrons + rumble strips + solar studs.<br><strong>₹75k–₹1.20L</strong> (indicative ₹98,000)</div>
+    </div>
+    <div class="card">
+      <div class="kicker" style="margin-bottom:2px;">Village / School Entry</div>
+      <div class="big-stat" style="font-size:32px;">−15% to −22%</div>
+      <div class="stat-label">Speed-related crash reduction (FHWA/iRAP, mid 18.5%). Gateway signs + rumble strips + zebra markings.<br><strong>₹50k–₹85k</strong> (indicative ₹68,000)</div>
+    </div>
+    <div class="card">
+      <div class="kicker" style="margin-bottom:2px;">Medium Curve Package</div>
+      <div class="big-stat blue" style="font-size:32px;">−10% to −18%</div>
+      <div class="stat-label">Crash reduction (FHWA CMF, mid 14.0%). Advance curve warning + chevrons + speed-limit signage.<br><strong>₹40k–₹65k</strong> (indicative ₹52,000)</div>
+    </div>
+  </div>
+  <div class="grid-60-40">
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Greedy <code>--budget 500000</code> Selection on SH-65 (Top 7 of 16 Sites)</h3>
+      <table>
+        <tr><th>Site</th><th>Type</th><th class="num">Risk</th><th class="num">Cost (INR)</th><th class="num">Risk Red. / Lakh</th></tr>
+        <tr><td><strong>RSH-001</strong></td><td>Curve (R=80.9 m)</td><td class="num">55.2</td><td class="num">₹52,000</td><td class="num"><strong>14.86</strong></td></tr>
+        <tr><td><strong>RSH-002</strong></td><td>School entry (Hajari Behera)</td><td class="num">40.1</td><td class="num">₹68,000</td><td class="num"><strong>10.91</strong></td></tr>
+        <tr><td><strong>RSH-003</strong></td><td>Village entry (Gopalpur)</td><td class="num">36.9</td><td class="num">₹68,000</td><td class="num"><strong>10.04</strong></td></tr>
+        <tr><td><strong>RSH-004</strong></td><td>Village entry (Kuranja)</td><td class="num">34.2</td><td class="num">₹68,000</td><td class="num"><strong>9.30</strong></td></tr>
+        <tr><td><strong>RSH-005</strong></td><td>School entry (Siaria High)</td><td class="num">33.1</td><td class="num">₹68,000</td><td class="num"><strong>9.01</strong></td></tr>
+        <tr><td><strong>RSH-006</strong></td><td>Village entry (Bagdharia)</td><td class="num">29.9</td><td class="num">₹68,000</td><td class="num"><strong>8.13</strong></td></tr>
+        <tr><td><strong>RSH-007</strong></td><td>Settlement frontage</td><td class="num">29.8</td><td class="num">₹68,000</td><td class="num"><strong>8.11</strong></td></tr>
+      </table>
+      <p class="small" style="margin-top:8px;"><strong>Selected total: ₹4,60,000</strong> of ₹10,72,000 full plan (remaining ₹40,000 unspent below next ₹68k package).</p>
+    </div>
+    <div class="card-dark">
+      <h3 style="color:#5eead4;margin-bottom:8px;">Full-Plan Fit Across Corridors</h3>
+      <ul class="tight" style="color:#e2e8f0;font-size:13px;">
+        <li><strong>NH-55:</strong> 5/5 sites fit (₹3.54L / ₹5.00L). Top non-junction ROI: <strong>16.88 / lakh</strong> (<code>RSH-001</code>).</li>
+        <li><strong>NH-26 Ghat:</strong> 7/7 dry sites fit (₹4.56L / ₹5.00L). Top ROI: <strong>17.82 / lakh</strong> (<code>RSH-003</code>).</li>
+        <li><strong>SH-65:</strong> 7/16 priority sites fit (₹4.60L / ₹5.00L), deferring 9 lower-score frontages to Phase 2.</li>
+      </ul>
+      <div style="margin-top:12px;font-size:11.5px;color:#94a3b8;">Costs are indicative PWD SoR magnitudes (±30%), not tender estimates. CMF ranges cite FHWA CMF Clearinghouse &amp; iRAP guidance.</div>
+    </div>
+  </div>
+  <div class="footer"><span>IRC:67-2022 (signs) · IRC:99-2018 (markings/rumble) · FHWA CMF Clearinghouse · iRAP</span><span>Slide 7 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 8: HONEST VALIDATION & FAILURE MODES ==================== -->
+<section class="slide">
+  <div class="kicker">07 · Honest Validation &amp; Failure Modes (Guideline 02)</div>
+  <h2 class="slide-title" style="margin-bottom:12px;">Satellite Verification, What Was Demoted &amp; Where the Model Is Blind</h2>
+  <div class="grid-3" style="margin-bottom:12px;gap:14px;">
+    <div class="card-accent" style="padding:10px 14px;">
+      <div class="kicker" style="margin-bottom:2px;">NH-55 Dhenkanal–Angul</div>
+      <div class="big-stat blue" style="font-size:26px;">4 / 5 (80%)</div>
+      <div class="stat-label" style="font-size:11.2px;margin-top:3px;">1 miss (<code>RSH-005</code>, R=14.6 m) ramp artefact — <strong>demoted</strong> to <code>needs_junction_review</code>.</div>
+    </div>
+    <div class="card-accent" style="padding:10px 14px;">
+      <div class="kicker" style="margin-bottom:2px;">SH-65 Nayagarh</div>
+      <div class="big-stat" style="font-size:26px;">10 / 10 (100%)</div>
+      <div class="stat-label" style="font-size:11.2px;margin-top:3px;">Confirmed on satellite imagery (Maniabandha, Beliapal, Gopalpur, Kuranja, Siaria).</div>
+    </div>
+    <div class="card-warn" style="padding:10px 14px;">
+      <div class="kicker" style="color:#92400e;margin-bottom:2px;">NH-26 Koraput Ghat</div>
+      <div class="big-stat amber" style="font-size:26px;">0 Matched</div>
+      <div class="stat-label" style="font-size:10.8px;margin-top:3px;">Pending GT check. <code>RSH-003</code> (−67.66%) stems from <strong>30 m SRTM DEM cliff spillover</strong> at tight switchbacks (vs. IRC:73 7–8% limit); mitigated by clamping or fusing PWD survey/LiDAR profiles.</div>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-bottom:12px;gap:14px;">
+    <div class="img-frame">
+      <img src="assets/sat_nh55_rsh001.png" alt="Satellite NH-55 RSH-001" style="height:1.9in;object-fit:cover;">
+      <div class="img-cap"><strong>NH-55 RSH-001:</strong> R=86.6 m, ΔV 30.8 km/h (confirmed)</div>
+    </div>
+    <div class="img-frame">
+      <img src="assets/sat_sh65_rsh001.png" alt="Satellite SH-65 RSH-001" style="height:1.9in;object-fit:cover;">
+      <div class="img-cap"><strong>SH-65 RSH-001:</strong> R=80.9 m, ΔV 22.5 km/h (confirmed)</div>
+    </div>
+    <div class="img-frame">
+      <img src="assets/sat_nh26_rsh001.png" alt="Satellite NH-26 RSH-001" style="height:1.9in;object-fit:cover;">
+      <div class="img-cap"><strong>NH-26 RSH-001:</strong> R=45.9 m, −7.43% grade (pending GT)</div>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:14px;">
+    <div class="card" style="padding:10px 14px;">
+      <h3 style="font-size:13.5px;margin-bottom:5px;">Explicit Real-World Failure Modes</h3>
+      <ul class="tight" style="font-size:11.5px;line-height:1.42;">
+        <li><strong>OSM jitter &amp; gaps:</strong> 5–15 m error can create/hide curves; gaps &gt;50 m are interpolated; tight hairpins (&lt;60 m R) may smooth out.</li>
+        <li><strong>Invisible ground state:</strong> Roadwork, faded markings &amp; existing boards (<code>already_signed = 0</code>) need Street View / field inspection.</li>
+        <li><strong>Night glare, fog &amp; wet surfaces:</strong> Friction can fall below <code>f = 0.10</code> on polished rural pavement.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:10px 14px;">
+      <h3 style="font-size:13.5px;margin-bottom:5px;">Data &amp; Modelling Assumptions</h3>
+      <ul class="tight" style="font-size:11.5px;line-height:1.42;">
+        <li><strong>Design defaults:</strong> <code>e = 0.07</code> superelevation &amp; NH 80 / SH 70 km/h speeds are proxies, not measured 85th-percentile spot speeds.</li>
+        <li><strong>Centroid proximity:</strong> Large villages collapse to centroids; school peak timings are not modelled.</li>
+        <li><strong>Physics ≠ crash history:</strong> Always cross-check ranked sites with <strong>iRAD / eDAR</strong> before sanctioning capital works.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Satellite imagery: Esri, Maxar, Earthstar Geographics · © OpenStreetMap contributors (ODbL) · data/ground_truth_spotcheck.csv</span><span>Slide 8 / 9</span></div>
+</section>
+
+<!-- ==================== SLIDE 9: FEASIBILITY, DEPLOYMENT & ROADMAP ==================== -->
+<section class="slide">
+  <div class="kicker">08 · Feasibility, Deployment &amp; Roadmap</div>
+  <h2 class="slide-title">Zero Software Cost · Ready for a 30-Day Odisha District Pilot</h2>
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <h3 style="margin-bottom:8px;">Who Deploys It &amp; Why It Fits Today</h3>
+      <ul class="tight" style="font-size:13px;">
+        <li><strong>Primary agencies:</strong> Odisha Works Dept / State PWD divisions, NHAI PIUs, and District Road Safety Committees (DRSCs).</li>
+        <li><strong>₹0 license cost:</strong> MIT open-source, zero paid APIs, runs offline after caching — no GDAL/GeoPandas install headaches.</li>
+        <li><strong>Standard unit rates:</strong> ₹40k–₹65k (Medium), ₹50k–₹85k (Village Entry), ₹75k–₹1.20L (High) — fits existing district road-safety budgets.</li>
+      </ul>
+    </div>
+    <div class="card-accent">
+      <h3 style="margin-bottom:8px;">30-Day District Pilot Plan</h3>
+      <ul class="tight" style="font-size:13px;">
+        <li><strong>Days 1–5:</strong> Run offline audit on 2–3 priority district corridors; export KML + PWD Audit Briefs.</li>
+        <li><strong>Days 6–15:</strong> Joint PWD + DRSC site visits (tick checkboxes, log existing signage, verify NH-26 ghat sites &amp; grades).</li>
+        <li><strong>Days 16–22:</strong> Cross-check top sites against iRAD/eDAR crash records &amp; spot-speed readings.</li>
+        <li><strong>Days 23–30:</strong> Sanction top-ranked ₹5L BoQ tranche under IRC:67-2022 / IRC:99-2018.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card-dark" style="margin-bottom:14px;padding:14px 18px;">
+    <h3 style="color:#5eead4;margin-bottom:6px;">Open Data &amp; Standards Credits</h3>
+    <div style="font-size:12.5px;color:#e2e8f0;line-height:1.55;">
+      <strong>Geometry:</strong> © OpenStreetMap contributors (ODbL) via Overpass API &nbsp;·&nbsp;
+      <strong>Elevation:</strong> Open-Meteo Elevation API / SRTM DEM &nbsp;·&nbsp;
+      <strong>Design Physics:</strong> IRC:73-1980 &nbsp;·&nbsp;
+      <strong>Countermeasures:</strong> IRC:67-2022 (signs) &amp; IRC:99-2018 (markings/rumble) &nbsp;·&nbsp;
+      <strong>Impact Ranges:</strong> FHWA CMF Clearinghouse &amp; iRAP guidance &nbsp;·&nbsp;
+      <strong>Imagery:</strong> Google Maps satellite &amp; Esri World Imagery.
+    </div>
+  </div>
+  <div style="text-align:center;font-size:14px;color:#0f172a;font-weight:700;">
+    Run locally in one command: &nbsp;<code>python audit.py --offline --corridor all --budget 500000</code>
+  </div>
+  <div class="footer"><span>MIT License · © OpenStreetMap (ODbL) · Esri, Maxar, Earthstar Geographics · github.com/JosephJonathanFernandes/rural-speed-auditor</span><span>Slide 9 / 9</span></div>
+</section>
+
+</body>
+</html>
