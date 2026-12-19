@@ -1,8 +1,7 @@
 # Road Safety Hackathon 2027 — Portal Submission Copy
 **Project:** `rural-speed-auditor`  
 **Repository:** `https://github.com/JosephJonathanFernandes/rural-speed-auditor`  
-**Team Name:** WizCoders  
-**Members:** Joseph Jonathan Fernandes, Johann Pereira
+**Team:** Team WizCoders — Joseph Jonathan Fernandes & Johann Pereira
 
 > **How to use (Team WizCoders):** Copy-paste sections 1–8 directly into the Road Safety Hackathon 2027 portal. All metrics below are copied verbatim from offline runs of `python audit.py --offline --corridor all --budget 500000` and `data/ground_truth_spotcheck.csv`. See `submission/README.md` for the full 3-step submission checklist.
 
