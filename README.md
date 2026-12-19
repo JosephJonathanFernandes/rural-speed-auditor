@@ -11,7 +11,8 @@ high-speed entries into villages/schools — and outputs a ranked, costed PWD in
 plan.**
 
 > Proof of Concept for the **Road Safety Hackathon 2027** (IIT Madras CoERS / PanIIT Odisha
-> Summit), Theme 01: *Safer Speeds on Rural Roads and Highways.*
+> Summit), Theme 01: *Safer Speeds on Rural Roads and Highways.*  
+> **Team WizCoders** — Joseph Jonathan Fernandes & Johann Pereira
 >
 > Built for State PWDs, NHAI, and District Road Safety Committees — an engineering triage
 > tool, not a driver app.
@@ -39,17 +40,27 @@ plan.**
 - False-positive discipline: the Dhenkanal junction curve (R = 14.6 m) is demoted to
   `needs_junction_review` so the true open-road curve (R = 86.6 m) ranks first.
 
-## Quick start
+## Quick start (5-minute setup)
 
 ```bash
+# 1. Clone and enter the repo
+git clone https://github.com/JosephJonathanFernandes/rural-speed-auditor.git
+cd rural-speed-auditor
+
+# 2. Install the 3 lightweight dependencies (no GDAL/GeoPandas needed)
 pip install -r requirements.txt
 
-python audit.py --offline --corridor all --budget 500000   # full demo: 3 corridors, Dry-vs-Wet, budget optimiser
-python -m pytest tests/ -q                                 # 27 tests
+# 3. Verify everything passes locally (27 tests)
+python -m pytest tests/ -q
+
+# 4. Run the full offline 3-corridor demo (no internet / API keys required)
+python audit.py --offline --corridor all --budget 500000
 ```
 
 Works fully offline from committed caches (`data/*.json`) — no API keys, no network.
 Online mode (default fetch) refreshes the Overpass/elevation caches automatically.
+
+> **Teammate onboarding:** See [CONTRIBUTING.md](CONTRIBUTING.md) for a plain-English walkthrough of the codebase, git workflow, and step-by-step next tasks.
 
 ## What it does
 
@@ -177,6 +188,15 @@ carriageway.
 - Settlement proximity is **centroid-based**; school-zone peak timings are not modelled.
 - Ranking is by **modelled physics, not crash history** — cross-check iRAD/eDAR before
   prioritising capital works. Costs are indicative SoR magnitudes, not tender estimates.
+
+## Next steps & how to contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next tasks ready to pick up right now:
+
+1. **Verify NH-26 Koraput Ghat spot-checks (highest priority, ~10 min):** `data/ground_truth_spotcheck.csv` currently covers NH-55 (4/5) and SH-65 (10/10), with 0 rows for `ghat_nh26_koraput`. Inspect the top 5 sites and append rows to `data/ground_truth_spotcheck.csv`, then run `python audit.py --offline --corridor ghat_nh26_koraput --validate`.
+2. **Clamp/smooth SRTM ghat grade spikes (post-freeze):** On steep switchbacks (e.g., NH-26 `RSH-003` at −67.66%), 30 m SRTM cells spill onto adjacent valley cliffs. Add an optional max-grade clamp or longitudinal smoothing flag in `src/elevation.py` with unit tests.
+3. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
+4. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
 
 ## Data credits
 
