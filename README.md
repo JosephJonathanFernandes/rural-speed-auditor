@@ -12,7 +12,7 @@ plan.**
 
 > Proof of Concept for the **Road Safety Hackathon 2027** (IIT Madras CoERS / PanIIT Odisha
 > Summit), Theme 01: *Safer Speeds on Rural Roads and Highways.*  
-> **Team WizCoders** — Joseph Jonathan Fernandes & Johann Pereira
+> **Team WizCoders** (2-person team) — Joseph Jonathan Fernandes (Full-Stack, AI & Algorithm Engineer) & Johann Kayne Pereira (Systems, GIS & Frontend Engineer)
 >
 > Built for State PWDs, NHAI, and District Road Safety Committees — an engineering triage
 > tool, not a driver app.
