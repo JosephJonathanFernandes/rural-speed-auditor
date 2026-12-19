@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import statistics
@@ -10,10 +11,12 @@ from pathlib import Path
 from .geometry_physics import haversine_m
 
 CSV_FIELDS = ["site_id", "lat", "lon", "google_maps_link", "hazard_type", "severity",
-              "risk_score", "v_upstream_kmh", "v_safe_kmh", "delta_v_kmh", "min_radius_m",
+              "risk_score", "risk_score_modelled", "crash_count_250m", "crash_uplift",
+              "v_upstream_kmh", "v_safe_kmh", "delta_v_kmh", "min_radius_m",
               "nearest_settlement", "dist_settlement_m", "night_visibility_flag", "ssd_m", "lit",
               "needs_junction_review", "carriageways_affected", "downhill_curve_flag",
-              "approach_grade", "grade_pct", "within_budget",
+              "approach_grade", "grade_pct", "approach_direction", "grade_clamped",
+              "within_budget",
               "cmf_reduction_pct_low", "cmf_reduction_pct_high", "cmf_reduction_pct_mid",
               "risk_reduction_per_lakh", "cmf_source", "irc_codes",
               "recommended_countermeasures",
@@ -146,9 +149,10 @@ def write_map(ways, profiles, sites, output_dir, settlements=None, summary=None,
             f"V_safe (IRC:73): {s['v_safe_kmh']} km/h<br>"
             f"ΔV: {s['delta_v_kmh']} km/h<br>"
             f"Min radius: {s['min_radius_m']} m<br>"
-            f"Risk score: {s['risk_score']}<br>"
+            f"Risk score: {s['risk_score']}"
+            f"{(' (modelled ' + str(s.get('risk_score_modelled')) + ' + crash uplift ' + str(s.get('crash_uplift')) + ' from ' + str(s.get('crash_count_250m')) + ' fatal/grievous crashes ≤250 m)') if s.get('crash_count_250m') else ''}<br>"
             f"Night visibility risk: {'YES' if s.get('night_visibility_flag') else 'no'} (SSD {s.get('ssd_m')} m, lit={s.get('lit')})<br>"
-            f"Downhill curve: {'YES — grade-assisted braking risk' if s.get('downhill_curve_flag') else 'no'} (approach grade {s.get('approach_grade', 0)})<br>"
+            f"Downhill curve: {'YES — grade-assisted braking risk' if s.get('downhill_curve_flag') else 'no'} (approach grade {s.get('approach_grade', 0)}, {s.get('approach_direction', 'forward')} direction{', clamped by grade QC' if s.get('grade_clamped') else ''})<br>"
             f"Junction review: {'YES (tight radius / near intersection)' if s.get('needs_junction_review') else 'no'} | Carriageways affected: {s.get('carriageways_affected', 1)}<br>"
             f"CMF crash reduction: {s.get('cmf_reduction_pct_low', '-')}-{s.get('cmf_reduction_pct_high', '-')}% ({s.get('cmf_source', '')})<br>"
             f"Risk reduction / lakh: {s.get('risk_reduction_per_lakh', '-')} | Within budget: {s.get('within_budget', False)}<br>"
@@ -212,9 +216,10 @@ def write_kml(sites, output_dir, corridor_name="corridor"):
             f"Hazard: {s.get('hazard_type','')}\n"
             f"V_upstream: {s.get('v_upstream_kmh')} km/h | V_safe: {s.get('v_safe_kmh')} km/h | "
             f"delta_V: {s.get('delta_v_kmh')} km/h | Min radius: {s.get('min_radius_m')} m\n"
-            f"Risk score: {s.get('risk_score')} | needs_junction_review: {s.get('needs_junction_review')} | "
+            f"Risk score: {s.get('risk_score')} (modelled {s.get('risk_score_modelled')}, crash uplift {s.get('crash_uplift', 0)}) | needs_junction_review: {s.get('needs_junction_review')} | "
             f"carriageways_affected: {s.get('carriageways_affected', 1)}\n"
             f"Downhill curve: {s.get('downhill_curve_flag')} (approach grade {s.get('approach_grade', 0)}, "
+            f"{s.get('approach_direction', 'forward')} direction, grade_clamped: {s.get('grade_clamped', False)}, "
             f"SSD {s.get('ssd_m')} m)\n"
             f"CMF crash reduction: {s.get('cmf_reduction_pct_low','-')}-{s.get('cmf_reduction_pct_high','-')}% "
             f"({s.get('cmf_source','')}) | Risk reduction/lakh: {s.get('risk_reduction_per_lakh','-')}\n"
@@ -261,7 +266,9 @@ def write_pwd_brief(sites, output_dir, corridor_name="corridor", summary=None, v
         f"<td>{s['lat']:.6f}, {s['lon']:.6f}<br><a href='{s['google_maps_link']}'>Google Maps</a></td>"
         f"<td>Vup {s.get('v_upstream_kmh')} / Vsafe {s.get('v_safe_kmh')} km/h<br>ΔV {s.get('delta_v_kmh')} km/h, "
         f"R {s.get('min_radius_m')} m, risk {s.get('risk_score')}"
-        f"{'<br><b>Downhill curve</b> (grade ' + str(s.get('approach_grade', 0)) + ')' if s.get('downhill_curve_flag') else ''}</td>"
+        f"{' (crashes ≤250 m: ' + str(s.get('crash_count_250m')) + ', +' + str(s.get('crash_uplift')) + ')' if s.get('crash_count_250m') else ''}"
+        f"{'<br><b>Downhill curve</b> (grade ' + str(s.get('approach_grade', 0)) + ', ' + s.get('approach_direction', 'forward') + ')' if s.get('downhill_curve_flag') else ''}"
+        f"{'<br><i>Grade clamped by QC — verify on site</i>' if s.get('grade_clamped') else ''}</td>"
         f"<td>{esc(s.get('irc_codes',''))}</td>"
         f"<td>₹{s.get('estimated_cost_inr',0):,}<br>CMF −{s.get('cmf_reduction_pct_low','-')}–{s.get('cmf_reduction_pct_high','-')}%</td>"
         f"<td>{'YES' if s.get('within_budget') else '—'}</td></tr>"
@@ -287,6 +294,7 @@ th{{background:#e8e8e8}} .sum td:first-child{{font-weight:bold;width:240px}}
 <tr><td>Audit sites</td><td>{len(sites)} total · Dry high-risk {esc(str(summary.get('dry_high','-')))} · Wet high-risk {esc(str(summary.get('wet_high','-')))}</td></tr>
 <tr><td>District budget cap</td><td>{('INR ' + format(summary['budget_inr'], ',')) if summary.get('budget_inr') else 'not set'}</td></tr>
 <tr><td>Sites within budget</td><td>{esc(str(summary.get('within_budget_n','-')))} · selected cost INR {boq_total:,}</td></tr>
+<tr><td>Crash history (iRAD/eDAR)</td><td>{esc(str(summary.get('crash_history', 'not used')))}</td></tr>
 <tr><td>Full-plan indicative budget</td><td>INR {sum(s.get('estimated_cost_inr',0) for s in sites):,}</td></tr>
 </table>
 {val_html}
@@ -361,6 +369,12 @@ def build_limitations(ways, settlements, sites, profiles, elevation_points=None,
         f"- Missing `name`: **{pct(lambda t: 'name' not in t)}%** of ways (common for NH segments in OSM)",
         f"- With `traffic_calming`: **{pct(lambda t: 'traffic_calming' in t)}%** of ways",
         "",
+        "## Elevation grade QC (this run)",
+        f"- Profile points whose approach grade was clamped after the 3-point median: **{sum(1 for p in profiles if p.get('grade_clamped'))}** of {len(profiles)}",
+        f"- Audit sites carrying a clamped grade (`grade_clamped`): **{sum(1 for s in sites if s.get('grade_clamped'))}** — DEM artefact or genuinely steep; verify on site",
+        f"- Sites whose worst approach is against the OSM digitised direction (`approach_direction = reverse`): **{sum(1 for s in sites if s.get('approach_direction') == 'reverse')}**",
+        "- Two-way roads are checked in both travel directions and keep the more downhill approach; `oneway=yes` carriageways use the digitised direction only",
+        "",
         "## Node-density / geometry quality",
         f"- Median OSM node spacing on highways: **{med_seg} m** (resampling assumes linear interpolation between nodes)",
         f"- Node gaps > 50 m: **{gaps}** — curvature inside a large gap is interpolated, not measured; verify flagged sites on site",
@@ -375,7 +389,7 @@ def build_limitations(ways, settlements, sites, profiles, elevation_points=None,
         "6. **Superelevation assumed, not measured:** e=0.07 is the IRC design value; older rural curves may have adverse camber or worn cross-fall, lowering true V_safe.",
         "7. **Speed = operating-speed proxy:** upstream speed is the corridor default (NH 80 / SH 70 km/h, or OSM `maxspeed` if tagged), not a measured 85th-percentile speed. Site speed surveys are recommended for High sites.",
         "8. **Settlement proximity is centroid-based:** large village polygons are reduced to centroids; a curve 300 m from a centroid may still be inside the built-up frontage. School-zone timing (arrival/departure peaks) is not modelled.",
-        "9. **No crash-history data:** sites are ranked by modelled physics, not by recorded crash severity. Cross-check with iRAD/eDAR (or state crash database) before prioritising capital works.",
+        "9. **Crash history is optional:** unless `--crash-csv` is passed, sites are ranked by modelled physics only. With an iRAD/eDAR export, each fatal/grievous crash within 250 m adds +5 risk points (max +20); iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR location.",
         "10. **Costs are indicative SoR estimates:** ±~30% depending on district schedule, embankment/visibility-clearing works, and GST/contingency treatment. Not a tender estimate.",
         "",
         "## Recommended validation before PWD sanction",
@@ -398,3 +412,32 @@ def write_limitations(ways, settlements, sites, profiles, output_dir, elevation_
                                       validation_lines=validation_lines),
                     encoding="utf-8")
     return path
+
+
+def sha256_file(path, chunk=1 << 20):
+    """Streamed SHA-256 of a file (hex)."""
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for block in iter(lambda: fh.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def write_run_manifest(output_dir, version, parameters, inputs, counts):
+    """run_manifest.json: tool version, effective parameters, SHA-256 of every input file
+    and headline counts, so any published number can be reproduced and checked.
+    No timestamps: identical inputs produce a byte-identical manifest."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "tool": "rural-speed-auditor",
+        "version": version,
+        "parameters": parameters,
+        "inputs": [{"role": role, "path": Path(path).as_posix(),
+                    "sha256": sha256_file(path), "bytes": Path(path).stat().st_size}
+                   for role, path in inputs if path and Path(path).exists()],
+        "counts": counts,
+    }
+    out = output_dir / "run_manifest.json"
+    out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return out

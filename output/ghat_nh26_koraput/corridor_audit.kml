@@ -1,50 +1,50 @@
 <?xml version='1.0' encoding='utf-8'?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Rural Speed Auditor — NH-26 Koraput-Jeypore Ghat (hilly 2-lane)</name><Style id="style-high"><IconStyle><color>ff0000ff</color></IconStyle><LineStyle><color>ff0000ff</color></LineStyle></Style><Style id="style-medium"><IconStyle><color>ff00a5ff</color></IconStyle><LineStyle><color>ff00a5ff</color></LineStyle></Style><Style id="style-village"><IconStyle><color>ffff00ff</color></IconStyle><LineStyle><color>ffff00ff</color></LineStyle></Style><Placemark><name>RSH-001 [High]</name><styleUrl>#style-high</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 35.8 km/h | delta_V: 24.2 km/h | Min radius: 45.9 m
-Risk score: 80.0 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: True (approach grade -0.0743, SSD 93.1 m)
+Risk score: 80.0 (modelled 80.0, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: True (approach grade -0.0743, forward direction, grade_clamped: False, SSD 93.1 m)
 CMF crash reduction: 16-25% (FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)) | Risk reduction/lakh: 16.73
 Fix: Advance warning boards + Chevron alignment signs + Thermoplastic rumble strips + Solar road studs
 Est. cost INR: 75000 - 120000 (mid 98000) | within_budget: True
 https://www.google.com/maps?q=18.844566,82.601175</description><Point><coordinates>82.601175,18.844566,0</coordinates></Point></Placemark><Placemark><name>RSH-002 [High]</name><styleUrl>#style-high</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 39.8 km/h | delta_V: 20.2 km/h | Min radius: 56.6 m
-Risk score: 66.5 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: False (approach grade 0.035, SSD 78.5 m)
+Risk score: 66.5 (modelled 66.5, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: False (approach grade 0.0, reverse direction, grade_clamped: False, SSD 82.2 m)
 CMF crash reduction: 16-25% (FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)) | Risk reduction/lakh: 13.91
 Fix: Advance warning boards + Chevron alignment signs + Thermoplastic rumble strips + Solar road studs
 Est. cost INR: 75000 - 120000 (mid 98000) | within_budget: True
 https://www.google.com/maps?q=18.813278,82.712739</description><Point><coordinates>82.712739,18.813278,0</coordinates></Point></Placemark><Placemark><name>RSH-003 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 36.5 km/h | delta_V: 23.5 km/h | Min radius: 47.6 m
-Risk score: 66.2 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: True (approach grade -0.6766, SSD 325.2 m)
+Risk score: 66.2 (modelled 66.2, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: True (approach grade -0.12, forward direction, grade_clamped: True, SSD 103.3 m)
 CMF crash reduction: 10-18% (FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)) | Risk reduction/lakh: 17.82
 Fix: Advance curve warning signs + Chevron boards + Speed limit signage
 Est. cost INR: 40000 - 65000 (mid 52000) | within_budget: True
 https://www.google.com/maps?q=18.839983,82.615734</description><Point><coordinates>82.615734,18.839983,0</coordinates></Point></Placemark><Placemark><name>RSH-004 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 38.1 km/h | delta_V: 21.9 km/h | Min radius: 52.1 m
-Risk score: 64.7 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: True (approach grade -0.1393, SSD 109.0 m)
+Risk score: 64.7 (modelled 64.7, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: True (approach grade -0.12, forward direction, grade_clamped: True, SSD 103.3 m)
 CMF crash reduction: 10-18% (FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)) | Risk reduction/lakh: 17.42
 Fix: Advance curve warning signs + Chevron boards + Speed limit signage
 Est. cost INR: 40000 - 65000 (mid 52000) | within_budget: True
 https://www.google.com/maps?q=18.844502,82.609178</description><Point><coordinates>82.609178,18.844502,0</coordinates></Point></Placemark><Placemark><name>RSH-005 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 34.1 km/h | delta_V: 25.9 km/h | Min radius: 41.5 m
-Risk score: 58.3 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: False (approach grade 0.1089, SSD 72.6 m)
+Risk score: 58.3 (modelled 58.3, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: False (approach grade 0.0, reverse direction, grade_clamped: False, SSD 82.2 m)
 CMF crash reduction: 10-18% (FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)) | Risk reduction/lakh: 15.7
 Fix: Advance curve warning signs + Chevron boards + Speed limit signage
 Est. cost INR: 40000 - 65000 (mid 52000) | within_budget: True
 https://www.google.com/maps?q=18.844841,82.605676</description><Point><coordinates>82.605676,18.844841,0</coordinates></Point></Placemark><Placemark><name>RSH-006 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 34.3 km/h | delta_V: 25.7 km/h | Min radius: 42.1 m
-Risk score: 58.1 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: False (approach grade 0.1692, SSD 69.0 m)
+Risk score: 58.1 (modelled 58.1, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: False (approach grade 0.0, reverse direction, grade_clamped: False, SSD 82.2 m)
 CMF crash reduction: 10-18% (FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)) | Risk reduction/lakh: 15.64
 Fix: Advance curve warning signs + Chevron boards + Speed limit signage
 Est. cost INR: 40000 - 65000 (mid 52000) | within_budget: True
 https://www.google.com/maps?q=18.842757,82.603705</description><Point><coordinates>82.603705,18.842757,0</coordinates></Point></Placemark><Placemark><name>RSH-007 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve
 V_upstream: 60 km/h | V_safe: 38.2 km/h | delta_V: 21.8 km/h | Min radius: 52.2 m
-Risk score: 54.6 | needs_junction_review: False | carriageways_affected: 1
-Downhill curve: False (approach grade 0.2302, SSD 66.1 m)
+Risk score: 54.6 (modelled 54.6, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
+Downhill curve: False (approach grade 0.0, reverse direction, grade_clamped: False, SSD 82.2 m)
 CMF crash reduction: 10-18% (FHWA CMF Clearinghouse: advance curve warning signs + delineation (crash reduction ~10-18%)) | Risk reduction/lakh: 14.7
 Fix: Advance curve warning signs + Chevron boards + Speed limit signage
 Est. cost INR: 40000 - 65000 (mid 52000) | within_budget: True

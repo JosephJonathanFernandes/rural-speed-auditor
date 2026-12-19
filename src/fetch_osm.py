@@ -6,6 +6,8 @@ from pathlib import Path
 
 import requests
 
+from . import __version__
+
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 # NH-55 Dhenkanal -> Angul rural stretch, Odisha (south, west, north, east)
 DEFAULT_BBOX = (20.58, 85.02, 20.92, 85.68)
@@ -70,7 +72,7 @@ def fetch_overpass(bbox=DEFAULT_BBOX, timeout=120, session=None):
     """POST query to Overpass; returns parsed JSON dict."""
     query = build_query(bbox)
     post = (session or requests).post
-    headers = {"User-Agent": "rural-speed-auditor/0.1 (Road Safety Hackathon 2027 PoC)",
+    headers = {"User-Agent": f"rural-speed-auditor/{__version__} (Road Safety Hackathon 2027 PoC)",
                "Accept": "application/json"}
     resp = post(OVERPASS_URL, data={"data": query}, timeout=timeout, headers=headers)
     resp.raise_for_status()

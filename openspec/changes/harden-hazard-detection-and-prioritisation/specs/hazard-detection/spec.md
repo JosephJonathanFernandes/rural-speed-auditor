@@ -16,11 +16,15 @@ For ways not tagged `oneway=yes`, the system SHALL compute the approach grade ov
 - **THEN** `downhill_curve_flag` SHALL be false
 
 ### Requirement: Grade quality control
-The system SHALL clamp DEM-derived grades to ±`max_grade` (default 12%, configurable) before using them in SSD, flags, or scoring. It SHALL mark each affected hazard with `grade_clamped = true`. The limitations report SHALL state how many profile points were clamped.
+The system SHALL first apply a 3-point longitudinal median to DEM-derived approach grades, and SHALL THEN clamp the result to ±`max_grade` (default 12%, configurable) before using it in SSD, flags, or scoring. It SHALL mark a hazard `grade_clamped = true` only when its post-median grade exceeded the clamp. The limitations report SHALL state how many profile points were clamped. Setting `max_grade` to `off` SHALL disable grade QC entirely (raw grades, nothing clamped).
 
 #### Scenario: SRTM cliff spill
-- **WHEN** the raw grade at a point is −67.66%
+- **WHEN** the grade around a point stays at −67.66% after the median
 - **THEN** the grade used in SSD and the downhill flag SHALL be −12%, `grade_clamped` SHALL be true, and the limitations report SHALL count the point
+
+#### Scenario: Isolated cliff sample removed by the median
+- **WHEN** a single sample in an otherwise flat grade series reads −67.66%
+- **THEN** the median SHALL remove it, the grade used SHALL be 0%, and `grade_clamped` SHALL be false
 
 #### Scenario: Plausible grade untouched
 - **WHEN** the raw grade is −5%
@@ -30,5 +34,5 @@ The system SHALL clamp DEM-derived grades to ±`max_grade` (default 12%, configu
 Internal refactoring of the detection pipeline SHALL NOT change any flagged point, radius, V_safe, or ΔV for inputs where neither the two-way-grade nor the grade-clamp requirement applies.
 
 #### Scenario: Flat corridor regression
-- **WHEN** the NH-55 corridor (all `oneway=yes`) is audited offline with `--max-grade 100`
+- **WHEN** the NH-55 corridor (all `oneway=yes`) is audited offline with `--max-grade off`
 - **THEN** the hazard list SHALL match the pre-change output exactly

@@ -38,7 +38,10 @@ Auto-generated data-quality report for this audit run. Read before acting on any
 - downhill_curve_sites: **3**
 - budget_inr: **500,000**
 - sites_within_budget: **7 (INR 456,000)**
-- elevation_source: **data\elevation_ghat_nh26.json (205 samples; offline cache)**
+- elevation_source: **data/elevation_ghat_nh26.json (205 samples; offline cache)**
+- grade_qc: **3-point median then clamp to ±12%**
+- grade_clamped_profile_points: **211**
+- crash_history: **not used (pass --crash-csv iRAD/eDAR export)**
 - Wet mode: lateral friction f 0.15 → 0.10 and longitudinal SSD friction 0.35 → 0.25 (monsoon)
 - `night_visibility_flag`: required SSD at V_upstream > 65 m low-beam range on a hazard segment without OSM `lit=yes`
 
@@ -51,6 +54,12 @@ Auto-generated data-quality report for this audit run. Read before acting on any
 - Missing `surface`: **75.0%** of ways
 - Missing `name`: **100.0%** of ways (common for NH segments in OSM)
 - With `traffic_calming`: **0.0%** of ways
+
+## Elevation grade QC (this run)
+- Profile points whose approach grade was clamped after the 3-point median: **211** of 2658
+- Audit sites carrying a clamped grade (`grade_clamped`): **2** — DEM artefact or genuinely steep; verify on site
+- Sites whose worst approach is against the OSM digitised direction (`approach_direction = reverse`): **4**
+- Two-way roads are checked in both travel directions and keep the more downhill approach; `oneway=yes` carriageways use the digitised direction only
 
 ## Node-density / geometry quality
 - Median OSM node spacing on highways: **20.1 m** (resampling assumes linear interpolation between nodes)
@@ -66,7 +75,7 @@ Auto-generated data-quality report for this audit run. Read before acting on any
 6. **Superelevation assumed, not measured:** e=0.07 is the IRC design value; older rural curves may have adverse camber or worn cross-fall, lowering true V_safe.
 7. **Speed = operating-speed proxy:** upstream speed is the corridor default (NH 80 / SH 70 km/h, or OSM `maxspeed` if tagged), not a measured 85th-percentile speed. Site speed surveys are recommended for High sites.
 8. **Settlement proximity is centroid-based:** large village polygons are reduced to centroids; a curve 300 m from a centroid may still be inside the built-up frontage. School-zone timing (arrival/departure peaks) is not modelled.
-9. **No crash-history data:** sites are ranked by modelled physics, not by recorded crash severity. Cross-check with iRAD/eDAR (or state crash database) before prioritising capital works.
+9. **Crash history is optional:** unless `--crash-csv` is passed, sites are ranked by modelled physics only. With an iRAD/eDAR export, each fatal/grievous crash within 250 m adds +5 risk points (max +20); iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR location.
 10. **Costs are indicative SoR estimates:** ±~30% depending on district schedule, embankment/visibility-clearing works, and GST/contingency treatment. Not a tender estimate.
 
 ## Recommended validation before PWD sanction

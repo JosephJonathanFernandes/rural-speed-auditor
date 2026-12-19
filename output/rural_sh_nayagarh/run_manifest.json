@@ -1,0 +1,59 @@
+{
+  "tool": "rural-speed-auditor",
+  "version": "0.4.0",
+  "parameters": {
+    "corridor": "rural_sh_nayagarh",
+    "offline": true,
+    "scenario": "compare",
+    "superelevation_e": 0.07,
+    "friction_f_dry": 0.15,
+    "friction_f_wet": 0.1,
+    "budget_inr": 500000,
+    "upstream_kmh": 70,
+    "upstream_sh_kmh": 70,
+    "max_grade": 0.12,
+    "ref": "SH 65",
+    "all_roads": false,
+    "bbox": [
+      20.33,
+      85.02,
+      20.54,
+      85.6
+    ],
+    "validate": true,
+    "crash_csv": null
+  },
+  "inputs": [
+    {
+      "role": "corridor_cache",
+      "path": "data/corridor_rural_sh.json",
+      "sha256": "d606c5d7cc68190fd4738854b7998a893d13192e91f8f1041db253c03f05f3ec",
+      "bytes": 240066
+    },
+    {
+      "role": "elevation",
+      "path": "data/elevation_rural_sh.json",
+      "sha256": "f809954eb3cb9ec088b8944e121a187f93edb6db2a6fe78828d6b47fdd0afa5e",
+      "bytes": 4685
+    },
+    {
+      "role": "ground_truth",
+      "path": "data/ground_truth_spotcheck.csv",
+      "sha256": "a969f869aa2cbe2494afefaddd58a5f92892cf2dcbd09b3a4a1ce8d56d601bed",
+      "bytes": 2072
+    }
+  ],
+  "counts": {
+    "total_km": 63.0,
+    "flagged_points": 438,
+    "audit_sites": 16,
+    "dry_sites": 16,
+    "wet_sites": 17,
+    "dry_high_risk_sites": 0,
+    "wet_high_risk_sites": 0,
+    "total_cost_inr": 1072000,
+    "sites_within_budget": 7,
+    "within_budget_cost_inr": 460000,
+    "grade_clamped_profile_points": 65
+  }
+}

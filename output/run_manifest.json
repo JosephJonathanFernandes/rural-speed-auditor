@@ -1,0 +1,59 @@
+{
+  "tool": "rural-speed-auditor",
+  "version": "0.4.0",
+  "parameters": {
+    "corridor": "nh55_dhenkanal_angul",
+    "offline": true,
+    "scenario": "compare",
+    "superelevation_e": 0.07,
+    "friction_f_dry": 0.15,
+    "friction_f_wet": 0.1,
+    "budget_inr": null,
+    "upstream_kmh": 80,
+    "upstream_sh_kmh": 70,
+    "max_grade": 0.12,
+    "ref": "NH 55",
+    "all_roads": false,
+    "bbox": [
+      20.58,
+      85.02,
+      20.92,
+      85.68
+    ],
+    "validate": true,
+    "crash_csv": null
+  },
+  "inputs": [
+    {
+      "role": "corridor_cache",
+      "path": "data/sample_corridor.json",
+      "sha256": "d99912669da1cb54121701688b239241337a1f2bd0f28506a889b2296774caaa",
+      "bytes": 570688
+    },
+    {
+      "role": "elevation",
+      "path": "data/elevation_nh55.json",
+      "sha256": "8b65a29f4a87fcec852cd5b328866828d73d580f6d19d5380417a65feebdf52a",
+      "bytes": 16837
+    },
+    {
+      "role": "ground_truth",
+      "path": "data/ground_truth_spotcheck.csv",
+      "sha256": "a969f869aa2cbe2494afefaddd58a5f92892cf2dcbd09b3a4a1ce8d56d601bed",
+      "bytes": 2072
+    }
+  ],
+  "counts": {
+    "total_km": 175.6,
+    "flagged_points": 174,
+    "audit_sites": 5,
+    "dry_sites": 5,
+    "wet_sites": 5,
+    "dry_high_risk_sites": 1,
+    "wet_high_risk_sites": 2,
+    "total_cost_inr": 354000,
+    "sites_within_budget": null,
+    "within_budget_cost_inr": null,
+    "grade_clamped_profile_points": 63
+  }
+}

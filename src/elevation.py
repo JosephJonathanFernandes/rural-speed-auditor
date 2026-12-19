@@ -8,12 +8,33 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
-from .geometry_physics import haversine_m
+from . import __version__
+from .geometry_physics import DEFAULT_MAX_GRADE, haversine_m
 
 OPEN_METEO_ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
 MAX_BATCH = 100
+
+
+def clean_grades(grades, max_grade=DEFAULT_MAX_GRADE):
+    """Grade QC along one profile: 3-point longitudinal median FIRST (removes isolated
+    SRTM cliff samples), THEN clamp what remains to +/-max_grade.
+
+    Returns [(grade, clamped)]; `clamped` is True only when the post-median grade
+    exceeded the threshold. max_grade=None disables QC (raw grades, never clamped).
+    """
+    n = len(grades)
+    if max_grade is None:
+        return [(g, False) for g in grades]
+    out = []
+    for i in range(n):
+        window = sorted((grades[max(0, i - 1)], grades[i], grades[min(n - 1, i + 1)]))
+        med = window[1]
+        clamped = abs(med) > max_grade
+        out.append((max(-max_grade, min(max_grade, med)), clamped))
+    return out
 
 
 def downsample_vertices(ways, spacing_m=200.0):
@@ -79,7 +100,7 @@ def fetch_elevations(lat_lons, timeout=60, session=None):
     import time
     import requests  # deferred; cache-only paths never import it
     client = session or requests
-    headers = {"User-Agent": "rural-speed-auditor/0.3"}
+    headers = {"User-Agent": f"rural-speed-auditor/{__version__}"}
     # Primary: Open-Meteo, 100-point batches; keep whatever succeeds.
     out = {}
     for i in range(0, len(lat_lons), MAX_BATCH):
@@ -146,8 +167,9 @@ def get_elevation_points(ways, cache_path, offline=False, use_cache=True):
             save_elevation_cache(
                 cache_path,
                 sorted((a, b, c) for (a, b), c in cached.items()))
-        except Exception:
-            pass  # graceful degradation: use whatever cache we have
+        except Exception as exc:  # graceful degradation: use whatever cache we have
+            print(f"WARNING: elevation fetch failed ({exc}); using cached samples only",
+                  file=sys.stderr)
     return [(a, b, cached[(a, b)]) for a, b in wanted if (a, b) in cached]
 
 
