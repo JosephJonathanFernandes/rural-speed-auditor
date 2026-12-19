@@ -303,3 +303,52 @@ def apply_budget(sites, budget_inr):
             s["within_budget"] = True
             selected.append(s["site_id"])
     return selected
+
+
+def format_inr(amount):
+    """Indian digit grouping: 500000 -> '5,00,000', 12345678 -> '1,23,45,678'."""
+    s = str(int(amount))
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    return ",".join(groups + [tail])
+
+
+def _mean_1dp(values):
+    return round(sum(values) / len(values), 1) if values else None
+
+
+def plan_harm_summary(sites):
+    """Plan-level expected harm reduction: means over funded OPEN-ROAD sites only.
+    Junction-review sites funded from leftover budget are counted separately and kept
+    out of the mean (their hazard may be a mapping artefact)."""
+    funded = [s for s in sites if s.get("within_budget")]
+    open_road = [s for s in funded if not s.get("needs_junction_review")]
+    return {
+        "plan_mean_expected_fatal_reduction_pct":
+            _mean_1dp([s["expected_fatal_reduction_pct"] for s in open_road]),
+        "plan_mean_expected_serious_reduction_pct":
+            _mean_1dp([s["expected_serious_reduction_pct"] for s in open_road]),
+        "plan_open_road_sites_funded": len(open_road),
+        "plan_junction_review_sites_funded": len(funded) - len(open_road),
+    }
+
+
+def plan_harm_line(budget_inr, plan):
+    """'Selected ₹5,00,000 plan: mean expected fatal-crash reduction 31.7% at 4 open-road
+    sites (+1 junction-review site funded from leftover budget, excluded from the mean)'."""
+    n, m = plan["plan_open_road_sites_funded"], plan["plan_junction_review_sites_funded"]
+    mean = plan["plan_mean_expected_fatal_reduction_pct"]
+    figure = f"{mean}%" if mean is not None else "n/a"
+    line = (f"Selected ₹{format_inr(budget_inr)} plan: mean expected fatal-crash reduction "
+            f"{figure} at {n} open-road site{'s' if n != 1 else ''}")
+    if m:
+        line += (f" (+{m} junction-review site{'s' if m != 1 else ''} funded from leftover "
+                 "budget, excluded from the mean)")
+    return line

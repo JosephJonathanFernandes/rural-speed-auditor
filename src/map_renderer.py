@@ -18,7 +18,13 @@ CSV_FIELDS = ["site_id", "lat", "lon", "google_maps_link", "hazard_type", "sever
               "approach_grade", "grade_pct", "approach_direction", "grade_clamped",
               "within_budget",
               "cmf_reduction_pct_low", "cmf_reduction_pct_high", "cmf_reduction_pct_mid",
-              "risk_reduction_per_lakh", "cmf_source", "irc_codes",
+              "risk_reduction_per_lakh", "cmf_source",
+              "speed_reduction_kmh_low", "speed_reduction_kmh_mid", "speed_reduction_kmh_high",
+              "v_after_kmh",
+              "expected_fatal_reduction_pct", "expected_fatal_reduction_pct_low",
+              "expected_fatal_reduction_pct_high",
+              "expected_serious_reduction_pct", "expected_serious_reduction_pct_low",
+              "expected_serious_reduction_pct_high", "speed_source", "irc_codes",
               "recommended_countermeasures",
               "estimated_cost_inr_low", "estimated_cost_inr_high", "estimated_cost_inr",
               "way_id", "n_flagged_points"]
@@ -154,7 +160,8 @@ def write_map(ways, profiles, sites, output_dir, settlements=None, summary=None,
             f"Night visibility risk: {'YES' if s.get('night_visibility_flag') else 'no'} (SSD {s.get('ssd_m')} m, lit={s.get('lit')})<br>"
             f"Downhill curve: {'YES — grade-assisted braking risk' if s.get('downhill_curve_flag') else 'no'} (approach grade {s.get('approach_grade', 0)}, {s.get('approach_direction', 'forward')} direction{', clamped by grade QC' if s.get('grade_clamped') else ''})<br>"
             f"Junction review: {'YES (tight radius / near intersection)' if s.get('needs_junction_review') else 'no'} | Carriageways affected: {s.get('carriageways_affected', 1)}<br>"
-            f"CMF crash reduction: {s.get('cmf_reduction_pct_low', '-')}-{s.get('cmf_reduction_pct_high', '-')}% ({s.get('cmf_source', '')})<br>"
+            f"{CMF_LABEL}: {s.get('cmf_reduction_pct_low', '-')}-{s.get('cmf_reduction_pct_high', '-')}% ({s.get('cmf_source', '')})<br>"
+            f"{SPEED_MODEL_LABEL}: fatal {s.get('expected_fatal_reduction_pct', '-')}% ({s.get('expected_fatal_reduction_pct_low', '-')}–{s.get('expected_fatal_reduction_pct_high', '-')}%), serious {s.get('expected_serious_reduction_pct', '-')}% · V {s.get('v_upstream_kmh')} → {s.get('v_after_kmh', '-')} km/h<br>"
             f"Risk reduction / lakh: {s.get('risk_reduction_per_lakh', '-')} | Within budget: {s.get('within_budget', False)}<br>"
             f"Fix: {s['recommended_countermeasures']}<br>"
             f"Est. cost: ₹{s['estimated_cost_inr_low']:,}–₹{s['estimated_cost_inr_high']:,}<br>"
@@ -185,6 +192,9 @@ def write_map(ways, profiles, sites, output_dir, settlements=None, summary=None,
     m.save(str(out))
     return out
 
+
+CMF_LABEL = "CMF crash reduction (curve / speed-related crashes, FHWA/iRAP)"
+SPEED_MODEL_LABEL = "Expected fatal/serious reduction (speed model)"
 
 KML_COLOURS = {"High": "ff0000ff", "Medium": "ff00a5ff", "Village Entry": "ffff00ff"}  # aabbggrr
 
@@ -221,8 +231,12 @@ def write_kml(sites, output_dir, corridor_name="corridor"):
             f"Downhill curve: {s.get('downhill_curve_flag')} (approach grade {s.get('approach_grade', 0)}, "
             f"{s.get('approach_direction', 'forward')} direction, grade_clamped: {s.get('grade_clamped', False)}, "
             f"SSD {s.get('ssd_m')} m)\n"
-            f"CMF crash reduction: {s.get('cmf_reduction_pct_low','-')}-{s.get('cmf_reduction_pct_high','-')}% "
+            f"{CMF_LABEL}: {s.get('cmf_reduction_pct_low','-')}-{s.get('cmf_reduction_pct_high','-')}% "
             f"({s.get('cmf_source','')}) | Risk reduction/lakh: {s.get('risk_reduction_per_lakh','-')}\n"
+            f"{SPEED_MODEL_LABEL}: fatal {s.get('expected_fatal_reduction_pct','-')}% "
+            f"({s.get('expected_fatal_reduction_pct_low','-')}-{s.get('expected_fatal_reduction_pct_high','-')}%), "
+            f"serious {s.get('expected_serious_reduction_pct','-')}% | V {s.get('v_upstream_kmh')} -> "
+            f"{s.get('v_after_kmh','-')} km/h predicted\n"
             f"Fix: {s.get('recommended_countermeasures','')}\n"
             f"Est. cost INR: {s.get('estimated_cost_inr_low','-')} - {s.get('estimated_cost_inr_high','-')} "
             f"(mid {s.get('estimated_cost_inr','-')}) | within_budget: {s.get('within_budget', False)}\n"
@@ -270,7 +284,10 @@ def write_pwd_brief(sites, output_dir, corridor_name="corridor", summary=None, v
         f"{'<br><b>Downhill curve</b> (grade ' + str(s.get('approach_grade', 0)) + ', ' + s.get('approach_direction', 'forward') + ')' if s.get('downhill_curve_flag') else ''}"
         f"{'<br><i>Grade clamped by QC — verify on site</i>' if s.get('grade_clamped') else ''}</td>"
         f"<td>{esc(s.get('irc_codes',''))}</td>"
-        f"<td>₹{s.get('estimated_cost_inr',0):,}<br>CMF −{s.get('cmf_reduction_pct_low','-')}–{s.get('cmf_reduction_pct_high','-')}%</td>"
+        f"<td>₹{s.get('estimated_cost_inr',0):,}<br>{CMF_LABEL}: −{s.get('cmf_reduction_pct_low','-')}–{s.get('cmf_reduction_pct_high','-')}%"
+        f"<br>{SPEED_MODEL_LABEL}: fatal −{s.get('expected_fatal_reduction_pct','-')}% "
+        f"({s.get('expected_fatal_reduction_pct_low','-')}–{s.get('expected_fatal_reduction_pct_high','-')}%), "
+        f"serious −{s.get('expected_serious_reduction_pct','-')}%; V {s.get('v_upstream_kmh')} → {s.get('v_after_kmh','-')} km/h</td>"
         f"<td>{'YES' if s.get('within_budget') else '—'}</td></tr>"
         for s in sites)
     val_html = ""
@@ -303,7 +320,7 @@ th{{background:#e8e8e8}} .sum td:first-child{{font-weight:bold;width:240px}}
 {boq_rows}
 <tr><td colspan="5"><b>Total (BoQ)</b></td><td><b>INR {boq_total:,}</b></td><td></td></tr></table>
 <h2>Site inspection sheet (tick on site)</h2>
-<table><tr><th>Done</th><th>Site</th><th>Hazard</th><th>Location</th><th>Physics (IRC:73)</th><th>IRC codes</th><th>Cost / CMF</th><th>In budget</th></tr>
+<table><tr><th>Done</th><th>Site</th><th>Hazard</th><th>Location</th><th>Physics (IRC:73)</th><th>IRC codes</th><th>Cost / crash reduction</th><th>In budget</th></tr>
 {site_rows}</table>
 <h2>Field inspection checklist (per site)</h2>
 <ul>
