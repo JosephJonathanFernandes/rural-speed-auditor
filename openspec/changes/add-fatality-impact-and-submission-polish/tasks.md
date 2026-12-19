@@ -17,8 +17,8 @@
 ## 3. Reporting surfaces & pilot KPIs
 
 - [x] 3.1 Add the new columns to `CSV_FIELDS`, and one line each to the Folium popup, KML description and brief site row. Relabel the existing CMF line "CMF crash reduction (curve / speed-related crashes, FHWA/iRAP)" and label the new one "Expected fatal/serious reduction (speed model)". Verify the columns appear in an offline run's CSV header and both labels appear in the brief
-- [ ] 3.2 Add the plan-level figure (with the junction-review count) and a "Pilot KPIs" table (site, V_upstream, predicted v_after, blank V85-before / V85-after-30-days cells, long-term iRAD/eDAR KPI note) to `pwd_audit_brief.html`; verify with a test that parses the brief for the section and one row per within-budget site
-- [ ] 3.3 Add "Speed-to-harm estimate (Power Model)" disclosure (exponents used; the exponent-2 CMF-to-speed derivation; speed reductions inferred, not measured; not independent of the CMF; not observed crashes; pilot V85 calibrates it) and "Pilot KPIs" sections to `limitations_and_validation.md`; verify with a test that asserts the disclosure text and exponents are present
+- [x] 3.2 Add the plan-level figure (with the junction-review count) and a "Pilot KPIs" table (site, V_upstream, predicted v_after, blank V85-before / V85-after-30-days cells, long-term iRAD/eDAR KPI note) to `pwd_audit_brief.html`; verify with a test that parses the brief for the section and one row per within-budget site
+- [x] 3.3 Add "Speed-to-harm estimate (Power Model)" disclosure (exponents used; the exponent-2 CMF-to-speed derivation; speed reductions inferred, not measured; not independent of the CMF; not observed crashes; pilot V85 calibrates it) and "Pilot KPIs" sections to `limitations_and_validation.md`; verify with a test that asserts the disclosure text and exponents are present
 
 ## 4. Reproducibility (audit-reproducibility)
 

@@ -101,3 +101,37 @@ def test_sheet_columns_and_brief_labels(tmp_path, monkeypatch):
     assert "Expected fatal/serious reduction (speed model)" in brief
     kml = (tmp_path / "corridor_audit.kml").read_text(encoding="utf-8")
     assert "Expected fatal/serious reduction (speed model)" in kml
+
+
+def test_brief_pilot_kpis_one_row_per_funded_site(tmp_path, monkeypatch):
+    import re
+    monkeypatch.chdir(ROOT)
+    audit.main(["--offline", "--no-validate", "--corridor", NH55, "--budget", "500000",
+                "--output-dir", str(tmp_path)])
+    brief = (tmp_path / "pwd_audit_brief.html").read_text(encoding="utf-8")
+    assert "<h2>Pilot KPIs</h2>" in brief
+    assert NH55_LINE in brief
+    kpi = brief.split("<h2>Pilot KPIs</h2>", 1)[1].split("</table>", 1)[0]
+    assert "Measured V85 before" in kpi and "Measured V85 after 30 days" in kpi
+    rows = re.findall(r"<tr><td><b>(RSH-\d+)</b></td><td>[^<]*</td><td>([\d.]+)</td>"
+                      r"<td>([\d.]+)</td><td></td><td></td></tr>", kpi)
+    with (tmp_path / "pwd_intervention_sheet.csv").open(encoding="utf-8") as fh:
+        funded = {r["site_id"]: r["v_after_kmh"] for r in csv.DictReader(fh)
+                  if r["within_budget"] == "True"}
+    assert {sid: v_after for sid, _, v_after in rows} == funded
+    assert "fatal + grievous iRAD/eDAR crashes within 250 m" in brief
+
+
+def test_limitations_disclose_power_model(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    audit.main(["--offline", "--no-validate", "--corridor", NH55, "--budget", "500000",
+                "--power-fatal", "4.6", "--output-dir", str(tmp_path)])
+    lim = (tmp_path / "limitations_and_validation.md").read_text(encoding="utf-8")
+    sec = lim.split("## Speed-to-harm estimate (Power Model)", 1)[1].split("## Pilot KPIs", 1)[0]
+    assert "exponents 4.6 (fatal) and 3 (serious)" in sec
+    assert "Power Model exponent 2" in sec and "v_after = v_before x sqrt(1 - CMF)" in sec
+    assert "inferred, not measured" in sec
+    assert "not independent of the CMF" in sec
+    assert "not observed crashes" in sec
+    assert "before/after V85" in sec
+    assert "## Pilot KPIs" in lim and "radar gun before treatment and 30 days after" in lim

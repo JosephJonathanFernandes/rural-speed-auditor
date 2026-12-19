@@ -216,7 +216,9 @@ def run_corridor(key, preset, args, out_dir):
     lim_path = write_limitations(ways, settlements, sites, profiles, out_dir,
                                  elevation_points=elev, filter_stats=filter_stats,
                                  scenario_summary=scenario_summary,
-                                 validation_lines=validation_lines)
+                                 validation_lines=validation_lines,
+                                 power_fatal=args.power_fatal, power_serious=args.power_serious,
+                                 plan_line=r["plan_line"])
     kml_path = write_kml(sites, out_dir, corridor_name=corridor_name)
     brief_path = write_pwd_brief(sites, out_dir, corridor_name=corridor_name,
                                  summary=map_summary, validation_lines=validation_lines)
