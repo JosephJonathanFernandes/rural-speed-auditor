@@ -94,3 +94,15 @@ def test_power_exponents_never_change_ranking():
     assert [[s[k] for k in keys] for s in base] == [[s[k] for k in keys] for s in alt]
     assert [s["expected_fatal_reduction_pct"] for s in base] != \
         [s["expected_fatal_reduction_pct"] for s in alt]
+
+
+def test_rounding_ties_do_not_depend_on_speed():
+    """CMF 25% gives exactly 43.75% fatal at any speed; float noise must not round it
+    to 43.7 at one speed and 43.8 at another."""
+    from src.intervention_planner import PACKAGES, speed_harm_fields
+    at = {v: speed_harm_fields(v, PACKAGES["High"]) for v in (60, 70, 80, 90)}
+    highs = {f["expected_fatal_reduction_pct_high"] for f in at.values()}
+    assert highs == {43.8}
+    for k in ("expected_fatal_reduction_pct", "expected_serious_reduction_pct",
+              "expected_fatal_reduction_pct_low", "expected_serious_reduction_pct_high"):
+        assert len({f[k] for f in at.values()}) == 1, k

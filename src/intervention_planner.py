@@ -145,6 +145,13 @@ def carriageways_affected(members):
     return 2 if best <= 60.0 else 1
 
 
+def _round_half_up(x, ndigits=1):
+    """Round half away from zero, robust to float noise: 43.75 -> 43.8 whether the float
+    arrived as 43.7499999 or 43.7500001 (otherwise equal-by-formula values can differ)."""
+    q = 10 ** ndigits
+    return math.floor(x * q + 0.5 + 1e-9) / q
+
+
 def speed_harm_fields(v_before, pkg, power_fatal=DEFAULT_POWER_FATAL,
                       power_serious=DEFAULT_POWER_SERIOUS):
     """Reported-only speed-to-harm estimate for one site: CMF-derived mean-speed reduction
@@ -152,12 +159,12 @@ def speed_harm_fields(v_before, pkg, power_fatal=DEFAULT_POWER_FATAL,
     cmf = {"low": pkg["cmf_reduction_pct_low"], "high": pkg["cmf_reduction_pct_high"],
            "mid": (pkg["cmf_reduction_pct_low"] + pkg["cmf_reduction_pct_high"]) / 2.0}
     dv = {k: cmf_speed_reduction(v_before, c) for k, c in cmf.items()}
-    out = {f"speed_reduction_kmh_{k}": round(dv[k], 2) for k in ("low", "mid", "high")}
-    out["v_after_kmh"] = round(max(0.0, (v_before or 0.0) - dv["mid"]), 1)
+    out = {f"speed_reduction_kmh_{k}": _round_half_up(dv[k], 2) for k in ("low", "mid", "high")}
+    out["v_after_kmh"] = _round_half_up(max(0.0, (v_before or 0.0) - dv["mid"]))
     for name, p in (("fatal", power_fatal), ("serious", power_serious)):
-        out[f"expected_{name}_reduction_pct"] = round(power_model_reduction(v_before, dv["mid"], p), 1)
-        out[f"expected_{name}_reduction_pct_low"] = round(power_model_reduction(v_before, dv["low"], p), 1)
-        out[f"expected_{name}_reduction_pct_high"] = round(power_model_reduction(v_before, dv["high"], p), 1)
+        for suffix, key in (("", "mid"), ("_low", "low"), ("_high", "high")):
+            out[f"expected_{name}_reduction_pct{suffix}"] = _round_half_up(
+                power_model_reduction(v_before, dv[key], p))
     out["speed_source"] = speed_source_for(pkg["cmf_source"])
     return out
 
@@ -321,7 +328,7 @@ def format_inr(amount):
 
 
 def _mean_1dp(values):
-    return round(sum(values) / len(values), 1) if values else None
+    return _round_half_up(sum(values) / len(values)) if values else None
 
 
 def plan_harm_summary(sites):

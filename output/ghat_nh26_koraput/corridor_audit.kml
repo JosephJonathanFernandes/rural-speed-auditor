@@ -4,7 +4,7 @@ V_upstream: 60 km/h | V_safe: 35.8 km/h | delta_V: 24.2 km/h | Min radius: 45.9 
 Risk score: 80.0 (modelled 80.0, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
 Downhill curve: True (approach grade -0.0743, forward direction, grade_clamped: False, SSD 93.1 m)
 CMF crash reduction (curve / speed-related crashes, FHWA/iRAP): 16-25% (FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)) | Risk reduction/lakh: 16.73
-Expected fatal/serious reduction (speed model): fatal 36.8% (29.4-43.7%), serious 29.1% | V 60 -&gt; 53.5 km/h predicted
+Expected fatal/serious reduction (speed model): fatal 36.8% (29.4-43.8%), serious 29.1% | V 60 -&gt; 53.5 km/h predicted
 Fix: Advance warning boards + Chevron alignment signs + Thermoplastic rumble strips + Solar road studs
 Est. cost INR: 75000 - 120000 (mid 98000) | within_budget: True
 https://www.google.com/maps?q=18.844566,82.601175</description><Point><coordinates>82.601175,18.844566,0</coordinates></Point></Placemark><Placemark><name>RSH-002 [High]</name><styleUrl>#style-high</styleUrl><description>Hazard: Speed-transition curve
@@ -12,7 +12,7 @@ V_upstream: 60 km/h | V_safe: 39.8 km/h | delta_V: 20.2 km/h | Min radius: 56.6 
 Risk score: 66.5 (modelled 66.5, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 1
 Downhill curve: False (approach grade 0.0, reverse direction, grade_clamped: False, SSD 82.2 m)
 CMF crash reduction (curve / speed-related crashes, FHWA/iRAP): 16-25% (FHWA CMF Clearinghouse: chevron/alignment signing on horizontal curves (curve crash reduction ~16-25%)) | Risk reduction/lakh: 13.91
-Expected fatal/serious reduction (speed model): fatal 36.8% (29.4-43.7%), serious 29.1% | V 60 -&gt; 53.5 km/h predicted
+Expected fatal/serious reduction (speed model): fatal 36.8% (29.4-43.8%), serious 29.1% | V 60 -&gt; 53.5 km/h predicted
 Fix: Advance warning boards + Chevron alignment signs + Thermoplastic rumble strips + Solar road studs
 Est. cost INR: 75000 - 120000 (mid 98000) | within_budget: True
 https://www.google.com/maps?q=18.813278,82.712739</description><Point><coordinates>82.712739,18.813278,0</coordinates></Point></Placemark><Placemark><name>RSH-003 [Medium]</name><styleUrl>#style-medium</styleUrl><description>Hazard: Speed-transition curve

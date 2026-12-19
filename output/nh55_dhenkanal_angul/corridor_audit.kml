@@ -12,7 +12,7 @@ V_upstream: 80 km/h | V_safe: 65.5 km/h | delta_V: 14.5 km/h | Min radius: 153.7
 Risk score: 58.4 (modelled 58.4, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 2
 Downhill curve: False (approach grade 0.0, forward direction, grade_clamped: False, SSD 127.6 m)
 CMF crash reduction (curve / speed-related crashes, FHWA/iRAP): 15-22% (FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)) | Risk reduction/lakh: 15.89
-Expected fatal/serious reduction (speed model): fatal 33.6% (27.7-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
+Expected fatal/serious reduction (speed model): fatal 33.6% (27.8-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
 Fix: Rumble strips + Gateway speed signage + Pedestrian zebra / school-zone markings
 Est. cost INR: 50000 - 85000 (mid 68000) | within_budget: True
 https://www.google.com/maps?q=20.638356,85.617918</description><Point><coordinates>85.617918,20.638356,0</coordinates></Point></Placemark><Placemark><name>RSH-003 [Village Entry]</name><styleUrl>#style-village</styleUrl><description>Hazard: Village-entry transition
@@ -20,7 +20,7 @@ V_upstream: 80 km/h | V_safe: 80 km/h | delta_V: 0 km/h | Min radius: 335.1 m
 Risk score: 31.9 (modelled 31.9, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 2
 Downhill curve: False (approach grade -0.0301, forward direction, grade_clamped: False, SSD 134.4 m)
 CMF crash reduction (curve / speed-related crashes, FHWA/iRAP): 15-22% (FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)) | Risk reduction/lakh: 8.68
-Expected fatal/serious reduction (speed model): fatal 33.6% (27.7-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
+Expected fatal/serious reduction (speed model): fatal 33.6% (27.8-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
 Fix: Rumble strips + Gateway speed signage + Pedestrian zebra / school-zone markings
 Est. cost INR: 50000 - 85000 (mid 68000) | within_budget: True
 https://www.google.com/maps?q=20.772420,85.403824</description><Point><coordinates>85.403824,20.772420,0</coordinates></Point></Placemark><Placemark><name>RSH-004 [Village Entry]</name><styleUrl>#style-village</styleUrl><description>Hazard: Village-entry transition
@@ -28,7 +28,7 @@ V_upstream: 80 km/h | V_safe: 80 km/h | delta_V: 0 km/h | Min radius: 345.7 m
 Risk score: 31.4 (modelled 31.4, crash uplift 0.0) | needs_junction_review: False | carriageways_affected: 2
 Downhill curve: False (approach grade 0.1007, forward direction, grade_clamped: False, SSD 111.5 m)
 CMF crash reduction (curve / speed-related crashes, FHWA/iRAP): 15-22% (FHWA CMF Clearinghouse / iRAP: rumble strips + village gateway speed treatments (speed-related crash reduction ~15-22%)) | Risk reduction/lakh: 8.54
-Expected fatal/serious reduction (speed model): fatal 33.6% (27.7-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
+Expected fatal/serious reduction (speed model): fatal 33.6% (27.8-39.2%), serious 26.4% | V 80 -&gt; 72.2 km/h predicted
 Fix: Rumble strips + Gateway speed signage + Pedestrian zebra / school-zone markings
 Est. cost INR: 50000 - 85000 (mid 68000) | within_budget: True
 https://www.google.com/maps?q=20.641473,85.582502</description><Point><coordinates>85.582502,20.641473,0</coordinates></Point></Placemark><Placemark><name>RSH-005 [High]</name><styleUrl>#style-high</styleUrl><description>Hazard: Speed-transition curve
