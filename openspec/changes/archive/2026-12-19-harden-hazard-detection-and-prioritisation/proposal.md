@@ -5,7 +5,7 @@ The auditor's physics and ranking are sound for the three demo corridors, but a 
 ## What Changes
 
 - Check approach grade, the downhill-curve flag, and grade-adjusted SSD in **both travel directions** on two-way (non-`oneway`) ways, and keep the worse direction.
-- Clamp and smooth DEM-derived grades (default ±12%, configurable via `--max-grade`), and record every clamped point in the limitations report.
+- Run DEM-derived grades through a 3-point median and then clamp them (default ±12%; `--max-grade <pct|off>`), and record every clamped point in the limitations report.
 - Replace the greedy `--budget` selection with an **exact 0/1 knapsack** that maximises total expected risk reduction. Junction-review sites are still selected after open-road sites.
 - Add an optional **crash-history input** (`--crash-csv`, iRAD/eDAR export: lat, lon, year, severity). Sites within 250 m of recorded fatal or grievous crashes get a transparent, capped score uplift. The sheet shows the crash count next to the modelled score.
 - Write a **run manifest** (`run_manifest.json`) for each corridor: tool version, CLI parameters, SHA-256 of input caches, and counts. Add golden regression tests that pin the README "Key results" table.
@@ -25,5 +25,5 @@ The auditor's physics and ranking are sound for the three demo corridors, but a 
 
 - Code: `src/geometry_physics.py`, `src/elevation.py`, `src/intervention_planner.py`, `src/map_renderer.py`, `audit.py`, new `src/crash_history.py`.
 - Outputs: new CSV/JSON columns (`approach_direction`, `grade_clamped`, `crash_count_250m`, `crash_uplift`), new `run_manifest.json`. Existing columns are unchanged.
-- Results: NH-26 site counts and costs may rise (two-way downhill), and ghat grade-driven SSDs will fall (clamp). The README Key results table must be regenerated in the same PR.
+- Results: grade only changes site attributes (downhill flag, SSD, night-visibility flag) and the +10 downhill risk points; it never decides whether a point is flagged. So site counts and budgets stay the same on all three demo corridors. On NH-26, downhill-curve points rise from 5 to 7 (dry) and from 8 to 14 (wet), and the RSH-003 SSD falls from 325 m to 103 m. The README Key results table must be regenerated in the same PR.
 - Dependencies: none added (stdlib only).

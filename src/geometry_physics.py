@@ -21,6 +21,10 @@ DRY_F_LONGITUDINAL = 0.35    # for Stopping Sight Distance, dry
 WET_F_LONGITUDINAL = 0.25    # monsoon reduction for SSD
 HEADLIGHT_RANGE_M = 65.0
 REACTION_TIME_S = 2.5
+# Grade QC clamp (fraction). 30 m SRTM cells on ghat switchbacks spill onto adjacent
+# valley cliffs (e.g. -67.66%); 12% sits above the IRC hill-road ruling gradient, so
+# genuine ghat grades pass through untouched. See elevation.clean_grades.
+DEFAULT_MAX_GRADE = 0.12
 
 
 # ---------- projection (local equirectangular) ----------
@@ -290,80 +294,94 @@ def load_elevation_csv(path):
     return rows
 
 
-def _grade_at(smoothed, idx, elev_at, k=CHORD_K):
-    if elev_at is None:
-        return None
-    i1, i2 = max(0, idx - k), min(len(smoothed) - 1, idx + k)
-    e1, e2 = elev_at(i1), elev_at(i2)
-    dist = math.dist(smoothed[i1], smoothed[i2])
-    if e1 is None or e2 is None or dist == 0:
-        return None
-    return 100.0 * (e2 - e1) / dist
+class SettlementIndex:
+    """Exact nearest-settlement lookup on a uniform grid in the corridor's projected frame.
+
+    Ring search outward from the query cell; stops once no unvisited cell can beat the
+    best distance. Ties resolve to the earliest settlement, matching a linear scan.
+    """
+
+    CELL_M = 500.0
+
+    def __init__(self, sett_xy):
+        self.items = list(sett_xy)
+        self.grid = {}
+        for idx, (x, y, _s) in enumerate(self.items):
+            self.grid.setdefault(self._cell(x, y), []).append(idx)
+        if self.grid:
+            cis = [c[0] for c in self.grid]
+            cjs = [c[1] for c in self.grid]
+            self.bounds = (min(cis), max(cis), min(cjs), max(cjs))
+
+    def _cell(self, x, y):
+        return (int(math.floor(x / self.CELL_M)), int(math.floor(y / self.CELL_M)))
+
+    def nearest(self, x, y):
+        """Return (distance_m, settlement) or (inf, None) when there are no settlements."""
+        if not self.items:
+            return math.inf, None
+        ci, cj = self._cell(x, y)
+        lo_i, hi_i, lo_j, hi_j = self.bounds
+        max_ring = max(abs(ci - lo_i), abs(ci - hi_i), abs(cj - lo_j), abs(cj - hi_j))
+        best = (math.inf, -1)
+        for k in range(max_ring + 1):
+            # every cell in ring k is at least (k - 1) cells away from the query point
+            if best[1] >= 0 and best[0] <= (k - 1) * self.CELL_M:
+                break
+            for di in range(-k, k + 1):
+                for dj in range(-k, k + 1):
+                    if max(abs(di), abs(dj)) != k:
+                        continue
+                    for idx in self.grid.get((ci + di, cj + dj), ()):
+                        sx, sy, _s = self.items[idx]
+                        cand = (math.dist((x, y), (sx, sy)), idx)
+                        if cand < best:
+                            best = cand
+        return best[0], self.items[best[1]][2]
 
 
-def audit_way(way, settlements_xy, elev_points=None, e=DEFAULT_E, f=DEFAULT_F,
-              nh_kmh=80, sh_kmh=70, chord_k=CHORD_K):
-    """Return (profile, hazards) for one OSM way.
+def audit_way(way, e=DEFAULT_E, f=DEFAULT_F, nh_kmh=80, sh_kmh=70, chord_k=CHORD_K):
+    """Speed profile for one OSM way.
 
-    profile: [{lat,lon,x,y,v_safe,radius_m,dist_settlement_m}] at each resampled point
-    hazards: flagged points (delta_V>20 or village-entry rule)
+    Returns [{lat, lon, x, y, radius_m, v_safe, v_upstream, ...}] at each resampled point.
+    Hazards need the corridor-wide settlement frame, so audit_corridor flags them.
     """
     coords = way["coords"]
     if len(coords) < 2:
-        return [], []
+        return []
     lat0 = sum(c[0] for c in coords) / len(coords)
     lon0 = sum(c[1] for c in coords) / len(coords)
     tags = way.get("tags", {})
     v_up = upstream_speed(tags, nh_kmh, sh_kmh)
     ms = parse_maxspeed(tags)
     capped_up = min(v_up, ms) if ms else v_up
-    has_maxspeed = "maxspeed" in tags
-    has_calming = "traffic_calming" in tags
 
     xy = [project(lat, lon, lat0, lon0) for lat, lon in coords]
     smoothed = smooth_polyline(xy)  # Catmull-Rom through sparse nodes + moving-average
     n = len(smoothed)
     if n < 2 * chord_k + 1:
-        return [], []
-
-    # elevation lookup by nearest sample (only if data supplied)
-    elev_lookup = None
-    if elev_points:
-        proj_elev = [(project(lat, lon, lat0, lon0), elev)
-                     for lat, lon, elev in elev_points]
-        def elev_at_idx(idx, _s=smoothed, _e=proj_elev):
-            best, bd = None, 1e18
-            for (exy, ev) in _e:
-                d = math.dist(_s[idx], exy)
-                if d < bd:
-                    bd, best = d, ev
-            return best if bd <= 500 else None
-        elev_lookup = elev_at_idx
+        return []
 
     # radii series (median-of-5 to kill single spikes)
     raw_r = []
-    cusp = []
     for i in range(n):
         i1, i3 = i - chord_k, i + chord_k
         if i1 < 0 or i3 >= n:
             raw_r.append(math.inf)
-            cusp.append(False)
-        else:
-            # Junction-cusp guard: deflection >120 deg across the 80 m chord is a
-            # carriageway crossover / interchange turn in the centreline data, not a
-            # through-traffic horizontal curve (a real R<35 m hairpin over this chord
-            # would need >130 deg and is outside plain/rolling NH design anyway).
-            v1 = (smoothed[i][0] - smoothed[i1][0], smoothed[i][1] - smoothed[i1][1])
-            v2 = (smoothed[i3][0] - smoothed[i][0], smoothed[i3][1] - smoothed[i][1])
-            n1, n2 = math.hypot(*v1), math.hypot(*v2)
-            if n1 > 0 and n2 > 0:
-                cosang = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))
-                if math.degrees(math.acos(cosang)) > 120.0:
-                    raw_r.append(math.inf)
-                    cusp.append(True)
-                    continue
-            cusp.append(False)
-            raw_r.append(circumradius(smoothed[i1], smoothed[i], smoothed[i3]))
+            continue
+        # Junction-cusp guard: deflection >120 deg across the 80 m chord is a
+        # carriageway crossover / interchange turn in the centreline data, not a
+        # through-traffic horizontal curve (a real R<35 m hairpin over this chord
+        # would need >130 deg and is outside plain/rolling NH design anyway).
+        v1 = (smoothed[i][0] - smoothed[i1][0], smoothed[i][1] - smoothed[i1][1])
+        v2 = (smoothed[i3][0] - smoothed[i][0], smoothed[i3][1] - smoothed[i][1])
+        n1, n2 = math.hypot(*v1), math.hypot(*v2)
+        if n1 > 0 and n2 > 0:
+            cosang = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))
+            if math.degrees(math.acos(cosang)) > 120.0:
+                raw_r.append(math.inf)
+                continue
+        raw_r.append(circumradius(smoothed[i1], smoothed[i], smoothed[i3]))
     radii = []
     for i in range(n):
         # median-of-5: a 1-2 sample radius spike (e.g. at a vertex/join) cannot survive
@@ -371,51 +389,77 @@ def audit_way(way, settlements_xy, elev_points=None, e=DEFAULT_E, f=DEFAULT_F,
                      if math.isfinite(raw_r[j]))
         radii.append(win[len(win) // 2] if win else math.inf)
 
-    profile, hazards = [], []
+    profile = []
     for i in range(n):
         lat, lon = unproject(smoothed[i][0], smoothed[i][1], lat0, lon0)
-        r = radii[i]
-        v_safe = safe_speed_kmh(r, e, f, cap_kmh=capped_up)
-        # nearest settlement (projected into this way's local frame)
-        best_d, best_s = math.inf, None
-        for (sx, sy, s) in settlements_xy:
-            # settlements_xy precomputed in global frame of corridor centroid; handled by caller via lat/lon reproject below
-            pass
         profile.append({"lat": lat, "lon": lon, "x": smoothed[i][0], "y": smoothed[i][1],
                         "way_id": way.get("id"), "highway": tags.get("highway", ""),
-                        "tags": tags, "radius_m": r, "v_safe": v_safe,
+                        "tags": tags, "radius_m": radii[i],
+                        "v_safe": safe_speed_kmh(radii[i], e, f, cap_kmh=capped_up),
                         "v_upstream": capped_up, "lat0": lat0, "lon0": lon0,
                         "index": i})
-    return profile, hazards  # hazards filled by audit_corridor (needs global settlement frame)
+    return profile
+
+
+def _approach_grades(profile, elevs, step=-5):
+    """Approach grade (fraction) for a vehicle arriving at each point over the preceding
+    |step| samples (5 x 20 m = 100 m). step<0: travelling in the way's digitised
+    direction; step>0: travelling against it. Downhill is negative in both cases.
+    0.0 where elevation is missing."""
+    grades = []
+    last = len(profile) - 1
+    for i, p in enumerate(profile):
+        g = 0.0
+        j = min(max(0, i + step), last)
+        if elevs[i] is not None and elevs[j] is not None and i != j:
+            d = haversine_m(profile[j]["lat"], profile[j]["lon"], p["lat"], p["lon"])
+            if d > 0:
+                g = (elevs[i] - elevs[j]) / d
+        grades.append(g)
+    return grades
+
+
+def direction_aware_grades(profile, elevs, two_way, max_grade=DEFAULT_MAX_GRADE):
+    """Per point: (grade, direction, clamped) using grade QC (median then clamp).
+
+    One-way carriageways use only the digitised direction. Two-way roads also check the
+    reverse approach and keep the more adverse (most downhill) grade.
+    """
+    from .elevation import clean_grades  # local: elevation imports this module
+    fwd = clean_grades(_approach_grades(profile, elevs, step=-5), max_grade)
+    if not two_way:
+        return [(g, "forward", c) for g, c in fwd]
+    rev = clean_grades(_approach_grades(profile, elevs, step=+5), max_grade)
+    return [(gr, "reverse", cr) if gr < gf else (gf, "forward", cf)
+            for (gf, cf), (gr, cr) in zip(fwd, rev)]
 
 
 def audit_corridor(ways, settlements, elev_points=None, e=DEFAULT_E, f=DEFAULT_F,
-                   nh_kmh=80, sh_kmh=70, f_longitudinal=None):
+                   nh_kmh=80, sh_kmh=70, f_longitudinal=None, max_grade=DEFAULT_MAX_GRADE):
+    """Full corridor audit. Returns (all_profiles, hazard_points).
+
+    max_grade: grade-QC clamp as a fraction (default 0.12); None disables grade QC.
+    """
+    from .elevation import ElevationLookup  # local: elevation imports this module
+
+
     if f_longitudinal is None:
         f_longitudinal = DRY_F_LONGITUDINAL if f >= 0.14 else WET_F_LONGITUDINAL
-    """Full corridor audit. Returns (all_profiles, hazard_points)."""
     if not ways:
         return [], []
     # global centroid for settlement distances
     all_coords = [c for w in ways for c in w["coords"]]
     glat0 = sum(c[0] for c in all_coords) / len(all_coords)
     glon0 = sum(c[1] for c in all_coords) / len(all_coords)
-    sett_xy = []
-    for s in settlements:
-        x, y = project(s["lat"], s["lon"], glat0, glon0)
-        sett_xy.append((x, y, s))
+    sett_index = SettlementIndex(
+        (*project(s["lat"], s["lon"], glat0, glon0), s) for s in settlements)
 
     # Elevation lookup for approach grades (empty -> flat G=0 graceful degradation)
-    try:
-        from .elevation import ElevationLookup
-        elev_lookup = ElevationLookup(elev_points)
-    except Exception:
-        elev_lookup = None
+    elev_lookup = ElevationLookup(elev_points)
 
     all_profiles, hazards = [], []
     for way in ways:
-        profile, _ = audit_way(way, sett_xy, elev_points=elev_points, e=e, f=f,
-                               nh_kmh=nh_kmh, sh_kmh=sh_kmh)
+        profile = audit_way(way, e=e, f=f, nh_kmh=nh_kmh, sh_kmh=sh_kmh)
         if not profile:
             continue
         # Isolated short chains (<500 m, never stitched into the mainline) are
@@ -427,30 +471,21 @@ def audit_corridor(ways, settlements, elev_points=None, e=DEFAULT_E, f=DEFAULT_F
         tags = way.get("tags", {})
         has_maxspeed = "maxspeed" in tags
         has_calming = "traffic_calming" in tags
+        lit = tags.get("lit") == "yes"
         # sustained-curve check: delta>20 for >=2 consecutive points
-        delta_flags = []
-        for p in profile:
-            delta_flags.append((p["v_upstream"] - p["v_safe"]) > 20.0)
-        # approach grade over the 100 m preceding each point (5 samples x 20 m)
+        delta_flags = [(p["v_upstream"] - p["v_safe"]) > 20.0 for p in profile]
         elevs = [elev_lookup.nearest(p["lat"], p["lon"]) if elev_lookup else None
                  for p in profile]
-        for i, p in enumerate(profile):
-            g = 0.0
-            j = max(0, i - 5)
-            if elevs[i] is not None and elevs[j] is not None and i > j:
-                d = haversine_m(profile[j]["lat"], profile[j]["lon"], p["lat"], p["lon"])
-                if d > 0:
-                    g = (elevs[i] - elevs[j]) / d
+        two_way = tags.get("oneway") != "yes"
+        for p, (g, direction, clamped) in zip(
+                profile, direction_aware_grades(profile, elevs, two_way, max_grade)):
             p["approach_grade"] = round(g, 4)
             p["grade_pct"] = round(100.0 * g, 2)
+            p["approach_direction"] = direction
+            p["grade_clamped"] = clamped
         for i, p in enumerate(profile):
-            gx, gy = project(p["lat"], p["lon"], glat0, glon0)
-            best_d, best_s = math.inf, None
-            for (sx, sy, s) in sett_xy:
-                d = math.dist((gx, gy), (sx, sy))
-                if d < best_d:
-                    best_d, best_s = d, s
-            p["dist_settlement_m"] = best_d if best_s else math.inf
+            best_d, best_s = sett_index.nearest(*project(p["lat"], p["lon"], glat0, glon0))
+            p["dist_settlement_m"] = best_d
             p["nearest_settlement"] = best_s
             delta = p["v_upstream"] - p["v_safe"]
             sustained = delta_flags[i] and ((i > 0 and delta_flags[i - 1]) or
@@ -459,33 +494,31 @@ def audit_corridor(ways, settlements, elev_points=None, e=DEFAULT_E, f=DEFAULT_F
                             and not has_maxspeed and not has_calming)
             curve_risk = sustained and delta > 20.0
             all_profiles.append(p)
-            if allow_hazards and (curve_risk or village_risk):
-                types = []
-                if curve_risk:
-                    types.append("Speed-transition curve")
-                if village_risk:
-                    types.append("Village-entry transition")
-                hazards.append({
-                    "lat": p["lat"], "lon": p["lon"], "way_id": way.get("id"),
-                    "highway": tags.get("highway", ""), "tags": dict(tags),
-                    "radius_m": p["radius_m"], "v_safe": round(p["v_safe"], 1),
-                    "v_upstream": p["v_upstream"], "delta_v": round(max(delta, 0.0), 1),
-                    "dist_settlement_m": round(best_d, 1) if math.isfinite(best_d) else None,
-                    "nearest_settlement": (best_s.get("name") or best_s.get("kind", "")) if best_s else "",
-                    "nearest_settlement_kind": best_s.get("kind", "") if best_s else "",
-                    "has_maxspeed": has_maxspeed, "has_traffic_calming": has_calming,
-                    "lit": tags.get("lit") == "yes",
-                    "ssd_m": (round(stopping_sight_distance_m(
-                        p["v_upstream"], f_longitudinal, p.get("approach_grade", 0.0)), 1)
-                        if stopping_sight_distance_m(p["v_upstream"], f_longitudinal,
-                                                     p.get("approach_grade", 0.0)) else None),
-                    "night_visibility_flag": bool(
-                        (stopping_sight_distance_m(p["v_upstream"], f_longitudinal,
-                                                   p.get("approach_grade", 0.0)) or 0) > HEADLIGHT_RANGE_M
-                        and tags.get("lit") != "yes"),
-                    "downhill_curve_flag": bool(p.get("approach_grade", 0.0) <= -0.04 and delta >= 20.0),
-                    "hazard_type": " + ".join(types),
-                    "approach_grade": p.get("approach_grade", 0.0),
-                    "grade_pct": p.get("grade_pct", 0.0),
-                })
+            if not (allow_hazards and (curve_risk or village_risk)):
+                continue
+            types = []
+            if curve_risk:
+                types.append("Speed-transition curve")
+            if village_risk:
+                types.append("Village-entry transition")
+            ssd = stopping_sight_distance_m(p["v_upstream"], f_longitudinal, p["approach_grade"])
+            hazards.append({
+                "lat": p["lat"], "lon": p["lon"], "way_id": way.get("id"),
+                "highway": tags.get("highway", ""), "tags": dict(tags),
+                "radius_m": p["radius_m"], "v_safe": round(p["v_safe"], 1),
+                "v_upstream": p["v_upstream"], "delta_v": round(max(delta, 0.0), 1),
+                "dist_settlement_m": round(best_d, 1) if math.isfinite(best_d) else None,
+                "nearest_settlement": (best_s.get("name") or best_s.get("kind", "")) if best_s else "",
+                "nearest_settlement_kind": best_s.get("kind", "") if best_s else "",
+                "has_maxspeed": has_maxspeed, "has_traffic_calming": has_calming,
+                "lit": lit,
+                "ssd_m": round(ssd, 1) if ssd is not None else None,
+                "night_visibility_flag": bool((ssd or 0) > HEADLIGHT_RANGE_M and not lit),
+                "downhill_curve_flag": bool(p["approach_grade"] <= -0.04 and delta >= 20.0),
+                "hazard_type": " + ".join(types),
+                "approach_grade": p["approach_grade"],
+                "grade_pct": p["grade_pct"],
+                "approach_direction": p["approach_direction"],
+                "grade_clamped": p["grade_clamped"],
+            })
     return all_profiles, hazards

@@ -1,0 +1,59 @@
+{
+  "tool": "rural-speed-auditor",
+  "version": "0.4.0",
+  "parameters": {
+    "corridor": "ghat_nh26_koraput",
+    "offline": true,
+    "scenario": "compare",
+    "superelevation_e": 0.07,
+    "friction_f_dry": 0.15,
+    "friction_f_wet": 0.1,
+    "budget_inr": 500000,
+    "upstream_kmh": 60,
+    "upstream_sh_kmh": 70,
+    "max_grade": 0.12,
+    "ref": "NH 26",
+    "all_roads": false,
+    "bbox": [
+      18.72,
+      82.58,
+      19.02,
+      83.1
+    ],
+    "validate": true,
+    "crash_csv": null
+  },
+  "inputs": [
+    {
+      "role": "corridor_cache",
+      "path": "data/corridor_ghat_koraput.json",
+      "sha256": "e0df2a443247547e2c5d300896e559d30647c2ff3e12286906619a8037efe5df",
+      "bytes": 799277
+    },
+    {
+      "role": "elevation",
+      "path": "data/elevation_ghat_nh26.json",
+      "sha256": "71e34a77451bd11fd07d73faf450c15bff4881019f69e5bcf832c5fd47ed9320",
+      "bytes": 5956
+    },
+    {
+      "role": "ground_truth",
+      "path": "data/ground_truth_spotcheck.csv",
+      "sha256": "a969f869aa2cbe2494afefaddd58a5f92892cf2dcbd09b3a4a1ce8d56d601bed",
+      "bytes": 2072
+    }
+  ],
+  "counts": {
+    "total_km": 53.1,
+    "flagged_points": 22,
+    "audit_sites": 7,
+    "dry_sites": 7,
+    "wet_sites": 10,
+    "dry_high_risk_sites": 2,
+    "wet_high_risk_sites": 2,
+    "total_cost_inr": 456000,
+    "sites_within_budget": 7,
+    "within_budget_cost_inr": 456000,
+    "grade_clamped_profile_points": 211
+  }
+}

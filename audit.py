@@ -15,14 +15,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from src.crash_history import load_crash_csv
 from src.elevation import get_elevation_points
 from src.fetch_osm import (CORRIDORS, filter_ways, get_corridor_data, junction_points,
                            parse_elements)
-from src.geometry_physics import (DEFAULT_E, DEFAULT_F, WET_F, audit_corridor,
+from src.geometry_physics import (DEFAULT_E, DEFAULT_F, DEFAULT_MAX_GRADE, WET_F, audit_corridor,
                                   haversine_m, load_elevation_csv, stitch_ways)
 from src.intervention_planner import apply_budget, build_sites
-from src.map_renderer import write_kml, write_limitations, write_map, write_pwd_brief, write_sheet
-from src.validation import compute_validation, format_validation_lines, load_ground_truth
+from src import __version__
+from src.map_renderer import (write_kml, write_limitations, write_map, write_pwd_brief,
+                              write_run_manifest, write_sheet)
+from src.validation import (DEFAULT_GT_PATH, compute_validation, format_validation_lines,
+                            load_ground_truth)
 
 
 def parse_bbox(text):
@@ -35,23 +39,40 @@ def parse_bbox(text):
     return vals
 
 
+def parse_max_grade(text):
+    """--max-grade in percent (e.g. 12) -> fraction; 'off' disables grade QC."""
+    if text.strip().lower() in ("off", "none"):
+        return None
+    try:
+        val = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"bad --max-grade {text!r}; expected percent or 'off'")
+    if val <= 0:
+        raise argparse.ArgumentTypeError("--max-grade must be > 0 (or 'off')")
+    return val / 100.0
+
+
 def n_high(sites):
     return sum(1 for s in sites if s["severity"] == "High")
 
 
-def run_scenario(ways, settlements, elev, args, friction, junctions, nh_speed):
+def run_scenario(ways, settlements, elev, args, friction, junctions, nh_speed, crashes=None):
     profiles, hazards = audit_corridor(
         ways, settlements, elev_points=elev, e=args.superelevation, f=friction,
-        nh_kmh=nh_speed, sh_kmh=args.upstream_sh)
-    return profiles, hazards, build_sites(hazards, junction_points=junctions)
+        nh_kmh=nh_speed, sh_kmh=args.upstream_sh, max_grade=args.max_grade)
+    return profiles, hazards, build_sites(hazards, junction_points=junctions, crashes=crashes)
 
 
-def run_corridor(key, preset, args, out_dir):
-    """Audit one corridor; write all artifacts into out_dir; return summary dict."""
+def nh_speed_for(key, preset, args):
+    return args.upstream_nh if key == "nh55_dhenkanal_angul" else preset["upstream_kmh"]
+
+
+def compute_corridor(key, preset, args):
+    """Audit one corridor in memory (no files written); return a result dict."""
     bbox = args.bbox or preset["bbox"]
     ref = args.ref if args.ref is not None else preset["ref"]
     cache = args.data_file or preset["cache"]
-    nh_speed = args.upstream_nh if key == "nh55_dhenkanal_angul" else preset["upstream_kmh"]
+    nh_speed = nh_speed_for(key, preset, args)
 
     data = get_corridor_data(bbox, offline=args.offline, cache_path=cache)
     all_ways, settlements = parse_elements(data)
@@ -76,19 +97,27 @@ def run_corridor(key, preset, args, out_dir):
                    else f"{preset['elevation_cache']} ({len(elev)} samples; "
                         f"{'offline cache' if args.offline else 'fetched+cache'})")
 
+    inputs = [("corridor_cache", cache),
+              ("elevation", args.elevation_csv or preset["elevation_cache"]),
+              ("ground_truth", DEFAULT_GT_PATH if getattr(args, "validate", True) else None),
+              ("crash_history", args.crash_csv)]
+
+    # Crash history only ever comes from an explicit --crash-csv (no default dataset)
+    crashes = load_crash_csv(args.crash_csv) if args.crash_csv else None
+
     if args.scenario in ("dry", "wet"):
         fr = args.friction if args.scenario == "dry" else WET_F
-        profiles, hazards, sites = run_scenario(ways, settlements, elev, args, fr, junctions, nh_speed)
+        profiles, hazards, sites = run_scenario(ways, settlements, elev, args, fr, junctions, nh_speed, crashes)
         dry_sites = sites if args.scenario == "dry" else None
         wet_sites = sites if args.scenario == "wet" else None
         dry_hazards = hazards if args.scenario == "dry" else []
         wet_hazards = hazards if args.scenario == "wet" else []
     else:  # compare
         profiles, hazards, sites = run_scenario(ways, settlements, elev, args,
-                                                args.friction, junctions, nh_speed)
+                                                args.friction, junctions, nh_speed, crashes)
         dry_profiles, dry_hazards, dry_sites = profiles, hazards, sites
         _, wet_hazards, wet_sites = run_scenario(ways, settlements, elev, args,
-                                                 WET_F, junctions, nh_speed)
+                                                 WET_F, junctions, nh_speed, crashes)
 
     selected = apply_budget(sites, args.budget)
     selected_cost = sum(s["estimated_cost_inr"] for s in sites if s["within_budget"])
@@ -124,11 +153,45 @@ def run_corridor(key, preset, args, out_dir):
         "budget_inr": f"{args.budget:,}" if args.budget else "not set",
         "sites_within_budget": f"{len(selected)} (INR {selected_cost:,})" if args.budget else "n/a",
         "elevation_source": elev_source,
+        "grade_qc": (f"3-point median then clamp to ±{args.max_grade * 100:g}%"
+                     if args.max_grade is not None else "off (raw DEM grades)"),
+        "grade_clamped_profile_points": sum(1 for p in profiles if p.get("grade_clamped")),
+        "crash_history": (f"{crashes.source}: {len(crashes.crashes)} fatal/grievous crashes used, "
+                          f"{crashes.skipped_rows} malformed rows skipped, "
+                          f"{crashes.ignored_severity} minor/damage-only ignored; "
+                          f"{sum(1 for s in sites if s.get('crash_count_250m'))} sites uplifted"
+                          if crashes is not None else "not used (pass --crash-csv iRAD/eDAR export)"),
     }
     map_summary = {"total_km": total_km, "dry_high": d_high, "wet_high": w_high,
                    "total_cost_inr": total_cost, "budget_inr": args.budget,
                    "segments": len(ways),
-                   "within_budget_n": len(selected) if args.budget else "-"}
+                   "within_budget_n": len(selected) if args.budget else "-",
+                   "crash_history": scenario_summary["crash_history"]}
+    return {"key": key, "preset": preset, "ways": ways, "settlements": settlements,
+            "elev": elev, "profiles": profiles, "hazards": hazards, "sites": sites,
+            "dry_sites": d_sites, "wet_sites": w_sites,
+            "dry_hazards": dry_hazards, "wet_hazards": wet_hazards,
+            "selected": selected, "selected_cost": selected_cost,
+            "total_km": total_km, "total_cost": total_cost,
+            "filter_stats": filter_stats, "scenario_summary": scenario_summary,
+            "map_summary": map_summary, "validation_lines": validation_lines,
+            "crashes": crashes, "inputs": inputs}
+
+
+def run_corridor(key, preset, args, out_dir):
+    """Audit one corridor; write all artifacts into out_dir; return summary dict."""
+    r = compute_corridor(key, preset, args)
+    ways, settlements, elev = r["ways"], r["settlements"], r["elev"]
+    profiles, hazards, sites = r["profiles"], r["hazards"], r["sites"]
+    d_sites, w_sites = r["dry_sites"], r["wet_sites"]
+    dry_hazards, wet_hazards = r["dry_hazards"], r["wet_hazards"]
+    selected, selected_cost = r["selected"], r["selected_cost"]
+    total_km, total_cost = r["total_km"], r["total_cost"]
+    filter_stats, scenario_summary = r["filter_stats"], r["scenario_summary"]
+    map_summary, validation_lines = r["map_summary"], r["validation_lines"]
+    d_high, w_high = n_high(d_sites), n_high(w_sites)
+    d_cost = sum(s["estimated_cost_inr"] for s in d_sites)
+    w_cost = sum(s["estimated_cost_inr"] for s in w_sites)
     corridor_name = preset["label"] if not args.all_roads else f"All roads ({preset['label']})"
 
     csv_path, json_path = write_sheet(sites, out_dir)
@@ -141,6 +204,24 @@ def run_corridor(key, preset, args, out_dir):
     kml_path = write_kml(sites, out_dir, corridor_name=corridor_name)
     brief_path = write_pwd_brief(sites, out_dir, corridor_name=corridor_name,
                                  summary=map_summary, validation_lines=validation_lines)
+    manifest_path = write_run_manifest(
+        out_dir, __version__,
+        parameters={"corridor": key, "offline": args.offline, "scenario": args.scenario,
+                    "superelevation_e": args.superelevation, "friction_f_dry": args.friction,
+                    "friction_f_wet": WET_F, "budget_inr": args.budget,
+                    "upstream_kmh": nh_speed_for(key, preset, args),
+                    "upstream_sh_kmh": args.upstream_sh,
+                    "max_grade": args.max_grade, "ref": args.ref if args.ref is not None else preset["ref"],
+                    "all_roads": args.all_roads, "bbox": list(args.bbox or preset["bbox"]),
+                    "validate": getattr(args, "validate", True), "crash_csv": args.crash_csv},
+        inputs=r["inputs"],
+        counts={"total_km": total_km, "flagged_points": len(hazards), "audit_sites": len(sites),
+                "dry_sites": len(d_sites), "wet_sites": len(w_sites),
+                "dry_high_risk_sites": d_high, "wet_high_risk_sites": w_high,
+                "total_cost_inr": total_cost,
+                "sites_within_budget": len(selected) if args.budget else None,
+                "within_budget_cost_inr": selected_cost if args.budget else None,
+                "grade_clamped_profile_points": scenario_summary["grade_clamped_profile_points"]})
 
     print(f"\n=== {key}: {preset['label']} ===")
     print(f"Corridor: {len(ways)} stitched segments ({total_km} km) | "
@@ -157,8 +238,13 @@ def run_corridor(key, preset, args, out_dir):
           f"{len(wet_hazards) - len(dry_hazards):+d} flagged points | "
           f"Junction-review: {scenario_summary['junction_review_sites']} | "
           f"Downhill-curve: {scenario_summary['downhill_curve_sites']}")
+    print(f"  Grade QC: {scenario_summary['grade_qc']} -> "
+          f"{scenario_summary['grade_clamped_profile_points']} profile points clamped | "
+          f"Reverse-direction worst approach: "
+          f"{sum(1 for s in sites if s.get('approach_direction') == 'reverse')} sites")
+    print(f"  Crash history: {scenario_summary['crash_history']}")
     if args.budget:
-        print(f"  Budget INR {args.budget:,}: {len(selected)} sites selected "
+        print(f"  Budget INR {args.budget:,} (exact knapsack): {len(selected)} sites selected "
               f"(INR {selected_cost:,}) — {', '.join(selected) if selected else 'none'}")
     print("Top sites (primary sheet):")
     for s in sites[:10]:
@@ -170,7 +256,8 @@ def run_corridor(key, preset, args, out_dir):
         print("Spot-Check Precision & Failure Breakdown:")
         for line in validation_lines:
             print(f"  {line}")
-    print(f"Wrote:\n  {csv_path}\n  {json_path}\n  {map_path}\n  {lim_path}\n  {kml_path}\n  {brief_path}")
+    print(f"Wrote:\n  {csv_path}\n  {json_path}\n  {map_path}\n  {lim_path}\n  {kml_path}\n  {brief_path}"
+          f"\n  {manifest_path}")
     return {"key": key, "label": preset["label"], "total_km": total_km,
             "dry_sites": len(d_sites), "wet_sites": len(w_sites),
             "dry_high": d_high, "wet_high": w_high,
@@ -185,11 +272,7 @@ def print_comparison(results):
               f"{r['dry_sites']:>9} {r['dry_cost']:>13,}")
 
 
-def main(argv=None):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--corridor", choices=["nh55_dhenkanal_angul", "rural_sh_nayagarh",
                                            "ghat_nh26_koraput", "all"],
@@ -212,9 +295,23 @@ def main(argv=None):
     ap.add_argument("--superelevation", type=float, default=DEFAULT_E, help="e (default 0.07)")
     ap.add_argument("--friction", type=float, default=DEFAULT_F,
                     help="dry lateral friction f (default 0.15); wet mode uses 0.10")
+    ap.add_argument("--max-grade", type=parse_max_grade, default=DEFAULT_MAX_GRADE,
+                    help="grade QC clamp in percent after a 3-point median (default 12); "
+                         "'off' disables grade QC")
+    ap.add_argument("--crash-csv", default=None,
+                    help="optional iRAD/eDAR crash CSV (lat,lon,year,severity); fatal/grievous "
+                         "crashes within 250 m add +5 risk each (max +20). Off unless passed")
     ap.add_argument("--elevation-csv", default=None,
                     help="optional CSV lat,lon,elev_m (overrides elevation cache/fetch)")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    args = build_parser().parse_args(argv)
 
     keys = list(CORRIDORS) if args.corridor == "all" else [args.corridor]
     results = []

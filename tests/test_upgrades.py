@@ -108,16 +108,49 @@ def _site(sid, cost, rrpl, risk=80.0, junction=False):
             "needs_junction_review": junction, "within_budget": False}
 
 
-def test_budget_greedy_selection():
+def test_budget_selection_basic():
     sites = [_site("A", 100000, 5.0), _site("B", 400000, 1.0), _site("C", 100000, 4.0)]
     selected = apply_budget(sites, 250000)
-    # greedy by rrpl: A (100k) + C (100k) fit; B (400k) skipped
+    # A (100k) + C (100k) fit; B (400k) cannot
     assert set(selected) == {"A", "C"}
     flags = {s["site_id"]: s["within_budget"] for s in sites}
     assert flags == {"A": True, "B": False, "C": True}
     # junction-review sites are considered only after open-road sites
     sites2 = [_site("J", 100000, 99.0, junction=True), _site("O", 100000, 1.0)]
     assert apply_budget(sites2, 100000) == ["O"]
+
+
+def _valued(sid, cost, reduction, junction=False):
+    # risk_score x cmf_mid / 100 == reduction
+    return {"site_id": sid, "estimated_cost_inr": cost, "risk_score": reduction * 10.0,
+            "cmf_reduction_pct_mid": 10.0,
+            "risk_reduction_per_lakh": round(reduction / (cost / 100000.0), 2),
+            "needs_junction_review": junction, "within_budget": False}
+
+
+def test_budget_knapsack_avoids_greedy_trap():
+    # greedy by reduction-per-lakh takes A (16.7/lakh) first and strands INR 40k;
+    # the exact optimum is B + C (16 points vs 10)
+    sites = [_valued("A", 60000, 10.0), _valued("B", 50000, 8.0), _valued("C", 50000, 8.0)]
+    assert set(apply_budget(sites, 100000)) == {"B", "C"}
+    assert sum(s["estimated_cost_inr"] for s in sites if s["within_budget"]) <= 100000
+
+
+def test_budget_junction_sites_only_use_leftover():
+    sites = [_valued("J", 50000, 50.0, junction=True),
+             _valued("O1", 60000, 6.0), _valued("O2", 30000, 3.0)]
+    # open-road optimum spends 90k; J (50k) does not fit in the 10k left
+    assert set(apply_budget(sites, 100000)) == {"O1", "O2"}
+    # with more headroom J is funded from the remainder
+    assert set(apply_budget(sites, 140000)) == {"O1", "O2", "J"}
+
+
+def test_budget_never_exceeds_cap_and_none_clears():
+    sites = [_valued(f"S{i}", 52000 + 16000 * (i % 2), 5.0 + i) for i in range(12)]
+    for cap in (0, 51000, 500000, 10_000_000):
+        apply_budget(sites, cap)
+        assert sum(s["estimated_cost_inr"] for s in sites if s["within_budget"]) <= cap
+    assert apply_budget(sites, None) == [] and not any(s["within_budget"] for s in sites)
 
 
 def test_kml_generation(tmp_path):

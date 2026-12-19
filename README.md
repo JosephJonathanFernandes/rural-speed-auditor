@@ -21,13 +21,17 @@ plan.**
 
 ## Key results (real runs, offline data)
 
-| Corridor | Type | Length | Dry High-risk | Wet High-risk | Sites | Indicative budget |
-|---|---|---|---|---|---|---|
-| NH-55 Dhenkanal–Angul | Upgraded, divided NH | 175.6 km* | 1 | 2 | 5 | ₹3,54,000 |
-| SH-65 Nayagarh | Undivided 2-lane rural SH | 63.0 km | 0 | 0 | 16 | ₹10,72,000 |
-| NH-26 Koraput–Jeypore | Hilly ghat NH (594–935 m) | 53.1 km | 2 | 2 (+3 sites wet) | 7 | ₹4,56,000 |
+| Corridor | Type | Length | Dry High-risk | Wet High-risk | Sites | Indicative budget | Grade-QC clamped pts |
+|---|---|---|---|---|---|---|---|
+| NH-55 Dhenkanal–Angul | Upgraded, divided NH | 175.6 km* | 1 | 2 | 5 | ₹3,54,000 | 63 |
+| SH-65 Nayagarh | Undivided 2-lane rural SH | 63.0 km | 0 | 0 | 16 | ₹10,72,000 | 65 |
+| NH-26 Koraput–Jeypore | Hilly ghat NH (594–935 m) | 53.1 km | 2 | 2 (+3 sites wet) | 7 | ₹4,56,000 | 211 |
 
 \* dual-carriageway centreline sum. Monsoon (wet) mode drops friction f 0.15 → 0.10.
+Grade-QC clamped pts = resampled profile points whose SRTM approach grade still exceeded ±12%
+after a 3-point median (DEM cliff spill, flagged for field verification). These numbers are
+pinned by `tests/golden_results.json`, and every run writes a `run_manifest.json` with the
+SHA-256 of each input cache.
 
 **Headline findings**
 
@@ -35,8 +39,13 @@ plan.**
   ~3.9 km), led by unbuffered village/school entries — 3× the count on the far longer NH-55.
 - On NH-55, wet friction **doubles High-severity sites (1 → 2)**; elevation profiling also
   catches a compounding downhill-curve braking hazard.
-- `--budget 500000` isolates the **7 highest risk-reduction-per-lakh SH-65 sites for
-  ₹4.60 lakh** of the ₹10.72 lakh full plan — district-committee ready.
+- `--budget 500000` selects the **optimal 7-site SH-65 plan for ₹4.60 lakh** of the
+  ₹10.72 lakh full plan, using an exact 0/1 knapsack that maximises expected risk reduction
+  rather than a greedy pick — district-committee ready.
+- On the NH-26 ghat, **direction-aware grades** (two-way roads checked in both travel
+  directions) raise downhill-into-curve points from **5 → 7 dry and 8 → 14 wet**, and
+  **grade QC** stops an SRTM cliff artefact (−67.66% at RSH-003) inflating stopping sight
+  distance: **325 m → 103 m**.
 - False-positive discipline: the Dhenkanal junction curve (R = 14.6 m) is demoted to
   `needs_junction_review` so the true open-road curve (R = 86.6 m) ranks first.
 
@@ -50,7 +59,7 @@ cd rural-speed-auditor
 # 2. Install the 3 lightweight dependencies (no GDAL/GeoPandas needed)
 pip install -r requirements.txt
 
-# 3. Verify everything passes locally (27 tests)
+# 3. Verify everything passes locally (52 tests, incl. golden regression)
 python -m pytest tests/ -q
 
 # 4. Run the full offline 3-corridor demo (no internet / API keys required)
@@ -72,24 +81,28 @@ Online mode (default fetch) refreshes the Overpass/elevation caches automaticall
    curve radii from an 80 m sliding chord.
 3. **Applies IRC:73-1980 physics** — safe curve speed `V_safe = √(127·R·(e+f))`, capped at
    the corridor's upstream operating speed — plus grade-adjusted stopping sight distance
-   from cached elevation (downhill grade `G` enters SSD directly).
+   from cached elevation (downhill grade `G` enters SSD directly). Grades pass a QC step
+   (3-point median, then clamp to ±12%) and two-way roads are checked in **both travel
+   directions**, keeping the more downhill approach.
 4. **Flags hazards**: ΔV > 20 km/h speed drops, high-speed village/school entries without
    signage tags, steep downhill curve approaches, and night-visibility risk
    (SSD > 65 m headlight range).
 5. **Plans interventions**: clusters flags into Audit Sites, ranks by a transparent risk
    score, maps each site to IRC-tagged countermeasure packages (IRC:67-2022 signs,
    IRC:99-2018 markings/rumble treatments) with itemized BoQ costs, FHWA/iRAP CMF
-   crash-reduction ranges, and a `--budget` greedy risk-reduction optimiser.
+   crash-reduction ranges, and an exact `--budget` knapsack optimiser. An optional
+   `--crash-csv` (iRAD/eDAR export) adds a transparent, capped crash-history uplift.
 
 ## Outputs (`output/<corridor>/`)
 
 | File | Contents |
 |---|---|
-| `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS + Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, grade, CMF, IRC codes, cost (INR), `within_budget` |
+| `pwd_intervention_sheet.csv` / `.json` | Ranked sites: GPS + Google Maps link, hazard, V_upstream/V_safe/ΔV, min radius, grade, `approach_direction`, `grade_clamped`, `risk_score_modelled`, `crash_count_250m`, `crash_uplift`, CMF, IRC codes, cost (INR), `within_budget` |
 | `corridor_audit_map.html` | Interactive Folium map (< 0.3 MB): colour-coded speed profile, clickable site markers, legend + summary |
 | `pwd_audit_brief.html` | Printable PWD field dossier: summary, IRC-tagged BoQ, per-site inspection checkboxes |
 | `corridor_audit.kml` | Google Earth / field-app export (stdlib XML, zero dependencies) |
-| `limitations_and_validation.md` | Auto-generated data-quality + ground-truth precision report |
+| `limitations_and_validation.md` | Auto-generated data-quality + ground-truth precision report (incl. grade-QC clamp counts, crash-history status) |
+| `run_manifest.json` | Provenance: tool version, effective parameters, SHA-256 + size of every input file, headline counts (no timestamps, so identical inputs give an identical manifest) |
 
 **Countermeasure packages (indicative PWD SoR, ±30%):** High — advance warning + chevrons +
 rumble strips + solar studs, ₹75,000–₹1,20,000 · Medium — advance curve warning + chevrons +
@@ -115,11 +128,18 @@ SSD    = 0.278 * V * 2.5 + V^2 / (254 * (f_long + G))
 - `R` from a 3-point circumcircle on smoothed 20 m points (80 m chord): `R = abc / (4·Area)`
 - `e = 0.07` superelevation, `f = 0.15` lateral friction (plain/rolling; wet mode: 0.10)
 - SSD uses grade-adjusted friction (downhill `G < 0` lengthens braking distance)
+- **Grade QC:** approach grade over the preceding 100 m → 3-point longitudinal median →
+  clamp to ±`--max-grade` (default 12%); `grade_clamped = true` only if the post-median
+  grade exceeded the clamp. Two-way ways (no `oneway=yes`) compute forward and reverse
+  approaches and keep the more downhill one (`approach_direction`)
 - **Hazard flags:** ΔV > 20 km/h (sustained), or V_upstream > 65 km/h within 250 m of a
   village/school without `maxspeed`/`traffic_calming`; downhill-curve flag at approach
   grade ≤ −4% into a ΔV ≥ 20 curve (+10 risk points)
 - **Risk score (0–100):** ΔV 45 + tightness 25 + settlement proximity 20 + missing tags 10
-  (+10 downhill compounding)
+  (+10 downhill compounding); with `--crash-csv`, +5 per fatal/grievous crash within
+  250 m (max +20), shown next to `risk_score_modelled`
+- **Budget:** exact 0/1 knapsack in ₹1,000 units maximising Σ risk × CMF mid-point; open-road
+  sites are optimised first, junction-review sites only compete for the remaining budget
 
 **Smoothing/false-positive controls:** <5 m dedupe → centripetal Catmull-Rom (loop-free at
 sharp vertices) → Gaussian moving average (σ ≈ 30 m, window 140 m) → median-of-5 radius
@@ -132,11 +152,18 @@ demotion (R < 25 m or within 40 m of a degree ≥ 3 intersection).
 python audit.py --offline --corridor all --budget 500000 --validate   # full demo
 python audit.py --offline --corridor rural_sh_nayagarh --scenario wet # monsoon mode
 python audit.py --offline --ref "NH 55" --all-roads                   # whole bbox, any road
+python audit.py --offline --corridor ghat_nh26_koraput --max-grade off   # raw DEM grades
+python audit.py --offline --crash-csv path/to/irad_export.csv         # crash-history uplift
 ```
 
 Key flags: `--corridor`, `--budget <INR>`, `--scenario dry|wet|compare`,
 `--ref`/`--all-roads`, `--bbox s,w,n,e`, `--upstream-nh/sh`, `--superelevation`,
-`--friction`, `--elevation-csv`, `--validate/--no-validate`, `--output-dir`.
+`--friction`, `--max-grade <pct|off>`, `--crash-csv`, `--elevation-csv`,
+`--validate/--no-validate`, `--output-dir`.
+
+Crash history is **never** applied unless `--crash-csv` is passed. The only crash file in
+the repo is `tests/fixtures/sample_irad_synthetic.csv`: synthetic unit-test data, not real
+records.
 
 ## Architecture
 
@@ -145,10 +172,12 @@ audit.py                    CLI (argparse): corridors, scenarios, budget, valida
 src/fetch_osm.py            Overpass query, corridor presets, caches, junction detection
 src/geometry_physics.py     resample/smooth/radius, IRC:73 speed, SSD, hazard flags
 src/elevation.py            cached elevation fetch (Open-Meteo/Open-Elevation) + lookup
-src/intervention_planner.py clustering, risk/CMF scoring, IRC BoQ costing, budget optimiser
-src/map_renderer.py         CSV/JSON, Folium map, KML, PWD brief, limitations report
+src/intervention_planner.py clustering, risk/CMF scoring, IRC BoQ costing, knapsack optimiser
+src/crash_history.py        optional iRAD/eDAR crash CSV loader + capped risk uplift
+src/map_renderer.py         CSV/JSON, Folium map, KML, PWD brief, limitations report, run manifest
 src/validation.py           ground-truth spot-check precision scoring
-tests/                      physics, dedup/junction, grade SSD, budget, KML, brief (27 tests)
+tests/                      physics, grade QC, two-way grade, knapsack, crash history,
+                            manifest, golden regression, KML, brief (52 tests)
 data/                       committed Overpass + elevation caches (offline reproducibility)
 docs/spotcheck/             annotated satellite mosaics for ground-truth verification
 output/                     generated sheets, maps, KML, briefs (per corridor)
@@ -186,15 +215,18 @@ carriageway.
 - Superelevation and upstream speeds are **design defaults, not surveyed values**
   (no measured 85th-percentile speeds or cross-fall).
 - Settlement proximity is **centroid-based**; school-zone peak timings are not modelled.
-- Ranking is by **modelled physics, not crash history** — cross-check iRAD/eDAR before
-  prioritising capital works. Costs are indicative SoR magnitudes, not tender estimates.
+- Ranking is by **modelled physics** unless an iRAD/eDAR export is passed via `--crash-csv`;
+  iRAD geocodes can be off by hundreds of metres, so check uplifted sites against the FIR
+  location. Costs are indicative SoR magnitudes, not tender estimates.
+- **Grade QC clamps, it does not measure:** a genuinely >12% hairpin approach is held at 12%
+  and flagged `grade_clamped`, so verify those sites on site (or use `--max-grade off`).
 
 ## Next steps & how to contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next tasks ready to pick up right now:
 
 1. **Verify NH-26 Koraput Ghat spot-checks (highest priority, ~10 min):** `data/ground_truth_spotcheck.csv` currently covers NH-55 (4/5) and SH-65 (10/10), with 0 rows for `ghat_nh26_koraput`. Inspect the top 5 sites and append rows to `data/ground_truth_spotcheck.csv`, then run `python audit.py --offline --corridor ghat_nh26_koraput --validate`.
-2. **Clamp/smooth SRTM ghat grade spikes (post-freeze):** On steep switchbacks (e.g., NH-26 `RSH-003` at −67.66%), 30 m SRTM cells spill onto adjacent valley cliffs. Add an optional max-grade clamp or longitudinal smoothing flag in `src/elevation.py` with unit tests.
+2. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
 3. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
 4. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
 

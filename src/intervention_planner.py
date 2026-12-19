@@ -116,7 +116,11 @@ def carriageways_affected(members):
     return 2 if best <= 60.0 else 1
 
 
-def build_sites(hazards, junction_points=None):
+def build_sites(hazards, junction_points=None, crashes=None):
+    """Cluster hazards into ranked Audit Sites. `crashes` (crash_history.CrashHistory,
+    optional) adds a capped crash-history uplift to each site's modelled risk score."""
+    from .crash_history import crash_uplift  # local: keeps the planner import-light
+
     sites = []
     for members in cluster_hazards(hazards):
         # representative = worst point (largest delta_V, then smallest radius)
@@ -135,7 +139,10 @@ def build_sites(hazards, junction_points=None):
         needs_review = bool(min_r < 25.0 or near_junction)
         cost_mid = int(round((pkg["cost_low"] + pkg["cost_high"]) / 2, -3))
         cmf_mid = (pkg["cmf_reduction_pct_low"] + pkg["cmf_reduction_pct_high"]) / 2.0
-        rscore = risk_score(rep)
+        rscore_model = risk_score(rep)
+        crash_count = crashes.count_near(rep["lat"], rep["lon"]) if crashes is not None else None
+        uplift = crash_uplift(crash_count) if crash_count else 0.0
+        rscore = round(min(rscore_model + uplift, 100.0), 1)
         sites.append({
             "lat": rep["lat"], "lon": rep["lon"],
             "google_maps_link": f"https://www.google.com/maps?q={rep['lat']:.6f},{rep['lon']:.6f}",
@@ -153,7 +160,12 @@ def build_sites(hazards, junction_points=None):
             "carriageways_affected": carriageways_affected(members),
             "downhill_curve_flag": any(m.get("downhill_curve_flag") for m in members),
             "approach_grade": rep.get("approach_grade", 0.0),
+            "approach_direction": rep.get("approach_direction", "forward"),
+            "grade_clamped": bool(rep.get("grade_clamped", False)),
             "risk_score": rscore,
+            "risk_score_modelled": rscore_model,
+            "crash_count_250m": crash_count,
+            "crash_uplift": uplift,
             "recommended_countermeasures": pkg["countermeasures"],
             "estimated_cost_inr_low": pkg["cost_low"],
             "estimated_cost_inr_high": pkg["cost_high"],
@@ -182,22 +194,63 @@ def build_sites(hazards, junction_points=None):
     return sites
 
 
+BUDGET_UNIT_INR = 1000  # site costs are rounded to INR 1,000, so the DP is exact at this grain
+
+
+def expected_risk_reduction(site):
+    """Risk-score points removed by the site's package: risk_score x CMF mid-point."""
+    if site.get("cmf_reduction_pct_mid") is not None:
+        return site.get("risk_score", 0.0) * site["cmf_reduction_pct_mid"] / 100.0
+    return site.get("risk_reduction_per_lakh", 0.0) * site.get("estimated_cost_inr", 0) / 100000.0
+
+
+def _knapsack(sites, budget_units):
+    """Exact 0/1 knapsack over INR-1,000 cost units. Returns (chosen sites, units used).
+    Sites are visited in priority order and only strictly better totals replace an
+    entry, so ties resolve towards higher-priority sites."""
+    if budget_units <= 0 or not sites:
+        return [], 0
+    weights = [math.ceil(int(s["estimated_cost_inr"]) / BUDGET_UNIT_INR) for s in sites]
+    best = [0.0] * (budget_units + 1)
+    keep = [bytearray(budget_units + 1) for _ in sites]
+    for i, (s, w) in enumerate(zip(sites, weights)):
+        v = expected_risk_reduction(s)
+        for b in range(budget_units, w - 1, -1):
+            cand = best[b - w] + v
+            if cand > best[b] + 1e-9:
+                best[b] = cand
+                keep[i][b] = 1
+    chosen, b = [], budget_units
+    for i in range(len(sites) - 1, -1, -1):
+        if keep[i][b]:
+            chosen.append(sites[i])
+            b -= weights[i]
+    return chosen, budget_units - b
+
+
 def apply_budget(sites, budget_inr):
-    """Greedy knapsack: highest risk-reduction-per-lakh first (open-road sites before
-    junction-review sites), skipping any site that would bust the remaining budget.
-    Tags `within_budget` on every site; returns the selected site_ids."""
+    """Optimal budget selection: maximise summed expected risk reduction (risk score x
+    CMF mid-point) without exceeding the budget (exact 0/1 knapsack). Two passes keep
+    open-road sites first: junction-review sites only compete for budget left after the
+    best open-road selection. Tags `within_budget` on every site; returns the selected
+    site_ids in priority order (highest risk reduction per lakh first)."""
     for s in sites:
         s["within_budget"] = False
     if budget_inr is None:
         return []
-    ordered = sorted(sites, key=lambda s: (s.get("needs_junction_review", False),
-                                           -s.get("risk_reduction_per_lakh", 0.0),
-                                           -s.get("risk_score", 0.0)))
-    remaining, selected = int(budget_inr), []
+    ordered = sorted((s for s in sites if int(s.get("estimated_cost_inr") or 0) > 0),
+                     key=lambda s: (s.get("needs_junction_review", False),
+                                    -s.get("risk_reduction_per_lakh", 0.0),
+                                    -s.get("risk_score", 0.0)))
+    units = int(budget_inr) // BUDGET_UNIT_INR
+    open_road = [s for s in ordered if not s.get("needs_junction_review")]
+    junction = [s for s in ordered if s.get("needs_junction_review")]
+    chosen, used = _knapsack(open_road, units)
+    chosen_j, _ = _knapsack(junction, units - used)
+    picked = {id(s) for s in chosen + chosen_j}
+    selected = []
     for s in ordered:
-        cost = int(s.get("estimated_cost_inr") or 0)
-        if 0 < cost <= remaining:
+        if id(s) in picked:
             s["within_budget"] = True
-            remaining -= cost
             selected.append(s["site_id"])
     return selected

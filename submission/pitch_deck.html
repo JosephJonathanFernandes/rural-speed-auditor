@@ -244,6 +244,8 @@
   }
   .small { font-size: 12px; color: #475569; line-height: 1.45; }
   code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.92em; }
+  .card-dark code { background: rgba(255, 255, 255, 0.14); color: #f8fafc; }
+  .pipe-step code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -263,7 +265,7 @@
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:18px;font-size:11.5px;color:#94a3b8;">
       <span>IIT Madras CoERS / PanIIT Odisha Summit</span>
-      <span>Proof of Concept · 27 Passing Tests · ₹0 Software Cost</span>
+      <span>Proof of Concept · 52 Passing Tests · ₹0 Software Cost</span>
       <span>Slide 1 / 9</span>
     </div>
   </div>
@@ -395,7 +397,7 @@
     <div class="pipe-step">
       <div class="step-num">Step 3 · Physics</div>
       <h4>IRC:73 + Grade SSD</h4>
-      <p>80 m chord circumcircle radius <code>R</code>, safe speed <code>V_safe</code>, downhill grade <code>G</code> in SSD, Dry vs. Wet friction.</p>
+      <p>80 m chord radius <code>R</code>, <code>V_safe</code>, two-way grade <code>G</code> (median → ±12% QC) in SSD, Dry vs. Wet friction.</p>
     </div>
     <div class="pipe-step">
       <div class="step-num">Step 4 · Triage</div>
@@ -405,7 +407,7 @@
     <div class="pipe-step">
       <div class="step-num">Step 5 · Output</div>
       <h4>PWD Package</h4>
-      <p>IRC:67/99 BoQ, greedy <code>--budget</code> optimiser, Folium map, printable brief, KML, validation report.</p>
+      <p>IRC:67/99 BoQ, exact-knapsack <code>--budget</code>, Folium map, brief, KML, validation &amp; SHA-256 run manifest.</p>
     </div>
   </div>
   <div class="grid-2" style="margin-bottom:14px;">
@@ -423,8 +425,8 @@
       <h3 style="margin-bottom:6px;">Transparent Risk Score (0–100) &amp; Triggers</h3>
       <ul class="tight" style="font-size:12.5px;">
         <li><strong>Hazard triggers:</strong> ΔV &gt; 20 km/h (sustained), or V_upstream &gt; 65 km/h within 250 m of a village/school without calming tags.</li>
-        <li><strong>Downhill-curve compounding:</strong> approach grade ≤ −4% into ΔV ≥ 20 km/h curve adds <strong>+10 risk points</strong>.</li>
-        <li><strong>Weights:</strong> ΔV (45) + curve tightness (25) + settlement proximity (20) + missing tags (10).</li>
+        <li><strong>Downhill-curve compounding:</strong> approach grade ≤ −4% (either travel direction) into ΔV ≥ 20 km/h curve adds <strong>+10</strong>.</li>
+        <li><strong>Weights:</strong> ΔV (45) + tightness (25) + settlement (20) + missing tags (10); optional iRAD crash uplift ≤ +20.</li>
         <li><strong>Minimal stack:</strong> only <code>requests</code>, <code>folium</code>, <code>pytest</code> — runs on any office laptop.</li>
       </ul>
     </div>
@@ -530,8 +532,8 @@
         <h3 style="margin-bottom:5px;font-size:13.5px;">Complete Per-Corridor Field Pack</h3>
         <ul class="tight" style="font-size:12px;margin-left:16px;">
           <li><code>corridor_audit.kml</code> — zero-dependency XML for Google Earth / mobile GPS inspection.</li>
-          <li><code>pwd_intervention_sheet.csv / .json</code> — GPS + Maps links, ΔV, radius, CMF, IRC codes, INR cost.</li>
-          <li><code>limitations_and_validation.md</code> — tag gaps &amp; precision.</li>
+          <li><code>pwd_intervention_sheet.csv / .json</code> — GPS + Maps links, ΔV, radius, <code>grade_clamped</code>, CMF, IRC, INR.</li>
+          <li><code>limitations_and_validation.md</code> + <code>run_manifest.json</code> (SHA-256 inputs).</li>
         </ul>
       </div>
     </div>
@@ -562,7 +564,7 @@
   </div>
   <div class="grid-60-40">
     <div class="card">
-      <h3 style="margin-bottom:8px;">Greedy <code>--budget 500000</code> Selection on SH-65 (Top 7 of 16 Sites)</h3>
+      <h3 style="margin-bottom:8px;">Exact-Knapsack <code>--budget 500000</code> Selection on SH-65 (7 of 16 Sites)</h3>
       <table>
         <tr><th>Site</th><th>Type</th><th class="num">Risk</th><th class="num">Cost (INR)</th><th class="num">Risk Red. / Lakh</th></tr>
         <tr><td><strong>RSH-001</strong></td><td>Curve (R=80.9 m)</td><td class="num">55.2</td><td class="num">₹52,000</td><td class="num"><strong>14.86</strong></td></tr>
@@ -573,7 +575,7 @@
         <tr><td><strong>RSH-006</strong></td><td>Village entry (Bagdharia)</td><td class="num">29.9</td><td class="num">₹68,000</td><td class="num"><strong>8.13</strong></td></tr>
         <tr><td><strong>RSH-007</strong></td><td>Settlement frontage</td><td class="num">29.8</td><td class="num">₹68,000</td><td class="num"><strong>8.11</strong></td></tr>
       </table>
-      <p class="small" style="margin-top:8px;"><strong>Selected total: ₹4,60,000</strong> of ₹10,72,000 full plan (remaining ₹40,000 unspent below next ₹68k package).</p>
+      <p class="small" style="margin-top:8px;"><strong>Selected total: ₹4,60,000</strong> of ₹10,72,000 — optimal max risk reduction; ₹40,000 left is below the cheapest ₹52k package.</p>
     </div>
     <div class="card-dark">
       <h3 style="color:#5eead4;margin-bottom:8px;">Full-Plan Fit Across Corridors</h3>
@@ -606,7 +608,7 @@
     <div class="card-warn" style="padding:10px 14px;">
       <div class="kicker" style="color:#92400e;margin-bottom:2px;">NH-26 Koraput Ghat</div>
       <div class="big-stat amber" style="font-size:26px;">0 Matched</div>
-      <div class="stat-label" style="font-size:10.8px;margin-top:3px;">Pending GT check. <code>RSH-003</code> (−67.66%) stems from <strong>30 m SRTM DEM cliff spillover</strong> at tight switchbacks (vs. IRC:73 7–8% limit); mitigated by clamping or fusing PWD survey/LiDAR profiles.</div>
+      <div class="stat-label" style="font-size:10.8px;margin-top:3px;">Pending GT check. <code>RSH-003</code> raw −67.66% is <strong>30 m SRTM cliff spillover</strong>; grade QC clamps it to −12% (SSD 325→103 m) &amp; flags it for field check.</div>
     </div>
   </div>
   <div class="grid-3" style="margin-bottom:12px;gap:14px;">
@@ -637,7 +639,7 @@
       <ul class="tight" style="font-size:11.5px;line-height:1.42;">
         <li><strong>Design defaults:</strong> <code>e = 0.07</code> superelevation &amp; NH 80 / SH 70 km/h speeds are proxies, not measured 85th-percentile spot speeds.</li>
         <li><strong>Centroid proximity:</strong> Large villages collapse to centroids; school peak timings are not modelled.</li>
-        <li><strong>Physics ≠ crash history:</strong> Always cross-check ranked sites with <strong>iRAD / eDAR</strong> before sanctioning capital works.</li>
+        <li><strong>Crash history optional:</strong> pass an <strong>iRAD / eDAR</strong> export via <code>--crash-csv</code> (+5 per fatal/grievous crash ≤250 m, max +20); off by default.</li>
       </ul>
     </div>
   </div>
@@ -662,7 +664,7 @@
       <ul class="tight" style="font-size:13px;">
         <li><strong>Days 1–5:</strong> Run offline audit on 2–3 priority district corridors; export KML + PWD Audit Briefs.</li>
         <li><strong>Days 6–15:</strong> Joint PWD + DRSC site visits (tick checkboxes, log existing signage, verify NH-26 ghat sites &amp; grades).</li>
-        <li><strong>Days 16–22:</strong> Cross-check top sites against iRAD/eDAR crash records &amp; spot-speed readings.</li>
+        <li><strong>Days 16–22:</strong> Re-rank with the district iRAD/eDAR export (<code>--crash-csv</code>) &amp; spot-speed readings.</li>
         <li><strong>Days 23–30:</strong> Sanction top-ranked ₹5L BoQ tranche under IRC:67-2022 / IRC:99-2018.</li>
       </ul>
     </div>

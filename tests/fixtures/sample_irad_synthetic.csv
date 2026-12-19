@@ -1,0 +1,8 @@
+# SYNTHETIC UNIT-TEST DATA - NOT REAL iRAD/eDAR RECORDS. Do not use for any audit.
+# Used only by tests/test_crash_history.py; never loaded unless --crash-csv is passed.
+lat,lon,year,severity,source
+18.845600,82.601175,2024,Fatal,synthetic
+18.844566,82.602900,2025,Grievous Injury,synthetic
+18.844566,82.601175,2025,Minor Injury,synthetic
+not-a-number,82.601175,2023,Fatal,synthetic
+18.900000,82.900000,2024,Fatal,synthetic

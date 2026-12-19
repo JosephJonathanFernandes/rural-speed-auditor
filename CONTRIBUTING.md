@@ -21,7 +21,7 @@ python -m pytest tests/ -q
 python audit.py --offline --corridor all --budget 500000
 ```
 
-You should see **27 passed** and generated maps/briefs inside `output/<corridor>/`.
+You should see **52 passed** and generated maps/briefs inside `output/<corridor>/`.
 
 ---
 
@@ -31,14 +31,15 @@ Every file has one clear job:
 
 | File | What it does |
 |---|---|
-| `audit.py` | CLI entry point (`--corridor`, `--budget`, `--scenario`, `--offline`, `--validate`). |
+| `audit.py` | CLI entry point (`--corridor`, `--budget`, `--scenario`, `--offline`, `--validate`, `--max-grade`, `--crash-csv`). |
 | `src/fetch_osm.py` | Corridor presets, Overpass API download/caching, road filtering, and junction detection. |
-| `src/elevation.py` | Cached SRTM/Open-Meteo elevation lookup and approach-grade calculation. |
-| `src/geometry_physics.py` | 20 m resampling, Catmull-Rom + Gaussian smoothing, 80 m chord radius `R`, IRC:73 `V_safe` and grade-adjusted `SSD`. |
-| `src/intervention_planner.py` | Clustering flagged points into Audit Sites, risk scoring (0–100), CMF ranges, IRC:67/99 BoQ costing, and greedy `--budget` selection. |
-| `src/map_renderer.py` | Exports `pwd_intervention_sheet.csv/.json`, `corridor_audit_map.html`, `corridor_audit.kml`, `pwd_audit_brief.html`, and `limitations_and_validation.md`. |
+| `src/elevation.py` | Cached SRTM/Open-Meteo elevation lookup and grade QC (3-point median, then ±12% clamp). |
+| `src/geometry_physics.py` | 20 m resampling, Catmull-Rom + Gaussian smoothing, 80 m chord radius `R`, IRC:73 `V_safe`, direction-aware approach grades and grade-adjusted `SSD`. |
+| `src/intervention_planner.py` | Clustering flagged points into Audit Sites, risk scoring (0–100), CMF ranges, IRC:67/99 BoQ costing, and exact knapsack `--budget` selection. |
+| `src/map_renderer.py` | Exports `pwd_intervention_sheet.csv/.json`, `corridor_audit_map.html`, `corridor_audit.kml`, `pwd_audit_brief.html`, `limitations_and_validation.md`, and `run_manifest.json`. |
+| `src/crash_history.py` | Optional iRAD/eDAR crash CSV loader (`--crash-csv`) and the capped +5/crash risk uplift. |
 | `src/validation.py` | Scores flagged sites against `data/ground_truth_spotcheck.csv`. |
-| `tests/` | 27 automated unit & integration tests (also run automatically on GitHub Actions). |
+| `tests/` | 52 automated unit, integration and golden-regression tests (GitHub Actions runs them on Python 3.10 and 3.12). `tests/fixtures/sample_irad_synthetic.csv` is synthetic test data only. |
 | `data/` | Committed offline Overpass + elevation caches + `ground_truth_spotcheck.csv`. |
 
 > **Note:** `submission/` is gitignored on purpose so pitch decks, PDFs, and large screenshots stay local and never bloat the public repo or CI.
@@ -57,22 +58,22 @@ Right now `data/ground_truth_spotcheck.csv` has 15 verified sites (5 on NH-55, 1
    - `already_signed` — only if verified via Street View or physical visit
 4. Run `python audit.py --offline --corridor ghat_nh26_koraput --validate` to see the updated precision score automatically!
 
-### Task B — Guard Against Steep SRTM Cliff Spillover *(Small Python PR)*
-On tight ghat switchbacks (e.g., NH-26 `RSH-003` at `-67.66%`), 30 m SRTM DEM cells can sample an adjacent valley cliff instead of the roadbed.
-1. Inspect grade calculation in `src/elevation.py` / `src/geometry_physics.py`.
-2. Add a clean, documented guard (e.g., clamp unrealistic road grades beyond IRC:73 exceptional mountain limits or flag DEM anomalies) + a unit test in `tests/test_ghat_brief.py`.
-3. Run `python -m pytest tests/ -q` to confirm all existing tests still pass.
+### Task B — Measured Operating Speeds *(Small Python PR)*
+Upstream speeds are corridor defaults (NH 80 / SH 70 km/h), not measured 85th-percentile speeds. (The SRTM cliff-spill guard that used to be listed here is done: see `clean_grades` in `src/elevation.py`.)
+1. Add an optional `--speed-csv` (lat, lon, v85_kmh) that overrides the default upstream speed for profile points within ~200 m of a survey point.
+2. Add unit tests, and confirm the default offline run is unchanged (`tests/test_golden.py` passes untouched).
+3. Run `python -m pytest tests/ -q` to confirm all tests still pass.
 
 ### Task C — Add Another Rural Corridor Preset *(Medium PR)*
 1. Add a new corridor entry in `src/fetch_osm.py` with its bounding box and `ref`.
 2. Run `python audit.py --corridor <new_key>` once online to populate `data/*.json` caches.
-3. Re-run with `--offline` and verify `pytest` passes.
+3. Re-run with `--offline`, then run `python tests/test_golden.py --update`, add the corridor to the README Key results table, and verify `pytest` passes.
 
 ---
 
 ## 4. Simple Git Workflow
 
-Keep `main` always green (all 27+ tests passing):
+Keep `main` always green (all 52+ tests passing):
 
 ```bash
 git checkout -b feat/your-task-name
