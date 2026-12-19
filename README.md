@@ -64,7 +64,7 @@ cd rural-speed-auditor
 # 2. Install the 3 lightweight dependencies (no GDAL/GeoPandas needed)
 pip install -r requirements.txt
 
-# 3. Verify everything passes locally (73 tests, incl. golden regression)
+# 3. Verify everything passes locally (74 tests, incl. golden regression)
 python -m pytest tests/ -q
 
 # 4. Run the full offline 3-corridor demo (no internet / API keys required)
@@ -191,7 +191,7 @@ src/map_renderer.py         CSV/JSON, Folium map, KML, PWD brief, limitations re
 src/validation.py           ground-truth spot-check precision scoring
 tests/                      physics, grade QC, two-way grade, knapsack, crash history,
                             manifest, golden regression, power model, plan metric,
-                            KML, brief (73 tests)
+                            KML, brief (74 tests)
 data/                       committed Overpass + elevation caches (offline reproducibility)
 docs/spotcheck/             annotated satellite mosaics for ground-truth verification
 output/                     generated sheets, maps, KML, briefs (per corridor)
