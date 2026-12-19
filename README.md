@@ -203,15 +203,16 @@ No GDAL/GeoPandas; setup runs in under a minute on Windows/Linux.
 ## Validation (honest accuracy)
 
 `--validate` scores flagged sites against `data/ground_truth_spotcheck.csv` — 20 sites
-manually inspected on satellite imagery (Google satellite + annotated Esri mosaics in
-`docs/spotcheck/`), 2 of them also on Google Street View (Sep 2025 capture).
+manually inspected: 18 on satellite imagery (Google satellite + annotated Esri mosaics in
+`docs/spotcheck/`) and 2 on Google Street View (Sep 2025 capture), where satellite was
+inconclusive.
 **Overall: 19/20 confirmed (95.0% precision).**
 
 - **NH-55: 80% precision** (4/5 confirmed; the 1 miss is the Dhenkanal junction artefact,
   correctly demoted to `needs_junction_review`)
 - **SH-65: 100% precision** (10/10 confirmed)
-- **NH-26: 100% precision** (5/5 confirmed on satellite;
-  RSH-002 and RSH-003 also checked on Street View)
+- **NH-26: 100% precision** (5/5 confirmed: 3 on satellite, 2 on Street View where canopy
+  or town density made satellite inconclusive)
 - `already_signed` is 0 in the current set — signage cannot be verified from satellite
   alone and requires Street View/field inspection (stated explicitly in every report)
 
