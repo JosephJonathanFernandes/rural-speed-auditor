@@ -22,9 +22,9 @@
 
 ## 4. Reproducibility (audit-reproducibility)
 
-- [ ] 4.1 Add `power_fatal`, `power_serious`, `cmf_to_speed_exponent` (2) and per-package CMF low/mid/high + `speed_source` to manifest `parameters`, and `plan_mean_expected_{fatal,serious}_reduction_pct` and `plan_junction_review_sites_funded` to `counts`; verify with an extension of `tests/test_manifest.py` (including a `--power-fatal 4.6` case)
-- [ ] 4.2 Add the two open-road plan means and `plan_junction_review_sites_funded` to `corridor_metrics`, regenerate `golden_results.json`, and add a test asserting every pre-existing golden field equals the task-1.1 snapshot (snapshot copied into `tests/golden_results_v1_fields.json` or compared via a frozen key list); verify the suite passes and report the new test total
-- [ ] 4.3 Diff the new CSVs against the task-1.2 copies with the new columns dropped; verify there are zero differences in every pre-existing column, and identical selected site IDs, budgets, counts and precision lines in the CLI output
+- [x] 4.1 Add `power_fatal`, `power_serious`, `cmf_to_speed_exponent` (2) and per-package CMF low/mid/high + `speed_source` to manifest `parameters`, and `plan_mean_expected_{fatal,serious}_reduction_pct` and `plan_junction_review_sites_funded` to `counts`; verify with an extension of `tests/test_manifest.py` (including a `--power-fatal 4.6` case)
+- [x] 4.2 Add the two open-road plan means and `plan_junction_review_sites_funded` to `corridor_metrics`, regenerate `golden_results.json`, and add a test asserting every pre-existing golden field equals the task-1.1 snapshot (snapshot copied into `tests/golden_results_v1_fields.json` or compared via a frozen key list); verify the suite passes and report the new test total
+- [x] 4.3 Diff the new CSVs against the task-1.2 copies with the new columns dropped; verify there are zero differences in every pre-existing column, and identical selected site IDs, budgets, counts and precision lines in the CLI output
 
 ## 5. Docs, outputs & submission
 

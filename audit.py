@@ -21,8 +21,9 @@ from src.fetch_osm import (CORRIDORS, filter_ways, get_corridor_data, junction_p
                            parse_elements)
 from src.geometry_physics import (DEFAULT_E, DEFAULT_F, DEFAULT_MAX_GRADE, WET_F, audit_corridor,
                                   haversine_m, load_elevation_csv, stitch_ways)
-from src.intervention_planner import (DEFAULT_POWER_FATAL, DEFAULT_POWER_SERIOUS, apply_budget,
-                                      build_sites, plan_harm_line, plan_harm_summary)
+from src.intervention_planner import (DEFAULT_POWER_FATAL, DEFAULT_POWER_SERIOUS, INJURY_POWER,
+                                      PACKAGES, apply_budget, build_sites, plan_harm_line,
+                                      plan_harm_summary, speed_source_for)
 from src import __version__
 from src.map_renderer import (write_kml, write_limitations, write_map, write_pwd_brief,
                               write_run_manifest, write_sheet)
@@ -231,7 +232,16 @@ def run_corridor(key, preset, args, out_dir):
                     "upstream_sh_kmh": args.upstream_sh,
                     "max_grade": args.max_grade, "ref": args.ref if args.ref is not None else preset["ref"],
                     "all_roads": args.all_roads, "bbox": list(args.bbox or preset["bbox"]),
-                    "validate": getattr(args, "validate", True), "crash_csv": args.crash_csv},
+                    "validate": getattr(args, "validate", True), "crash_csv": args.crash_csv,
+                    "power_fatal": args.power_fatal, "power_serious": args.power_serious,
+                    "cmf_to_speed_exponent": INJURY_POWER,
+                    "speed_derivation": {
+                        name: {"cmf_reduction_pct_low": pkg["cmf_reduction_pct_low"],
+                               "cmf_reduction_pct_mid": (pkg["cmf_reduction_pct_low"]
+                                                         + pkg["cmf_reduction_pct_high"]) / 2.0,
+                               "cmf_reduction_pct_high": pkg["cmf_reduction_pct_high"],
+                               "speed_source": speed_source_for(pkg["cmf_source"])}
+                        for name, pkg in PACKAGES.items()}},
         inputs=r["inputs"],
         counts={"total_km": total_km, "flagged_points": len(hazards), "audit_sites": len(sites),
                 "dry_sites": len(d_sites), "wet_sites": len(w_sites),
@@ -239,7 +249,11 @@ def run_corridor(key, preset, args, out_dir):
                 "total_cost_inr": total_cost,
                 "sites_within_budget": len(selected) if args.budget else None,
                 "within_budget_cost_inr": selected_cost if args.budget else None,
-                "grade_clamped_profile_points": scenario_summary["grade_clamped_profile_points"]})
+                "grade_clamped_profile_points": scenario_summary["grade_clamped_profile_points"],
+                **(r["plan"] or {"plan_mean_expected_fatal_reduction_pct": None,
+                                 "plan_mean_expected_serious_reduction_pct": None,
+                                 "plan_open_road_sites_funded": None,
+                                 "plan_junction_review_sites_funded": None})})
 
     print(f"\n=== {key}: {preset['label']} ===")
     print(f"Corridor: {len(ways)} stitched segments ({total_km} km) | "
