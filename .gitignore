@@ -2,3 +2,7 @@ __pycache__/
 .pytest_cache/
 *.log
 *.pyc
+.venv/
+.DS_Store
+.claude/
+.agents/
