@@ -16,8 +16,23 @@ plan.**
 >
 > Built for State PWDs, NHAI, and District Road Safety Committees — an engineering triage
 > tool, not a driver app.
+>
+> **Demo video, pitch deck and idea submission:** see [Demo, pitch and idea submission](#demo-pitch-and-idea-submission).
 
 ---
+
+## Problem
+
+On India's rural National and State Highways, people are killed where road geometry suddenly
+demands a lower speed than drivers expect: unmarked sharp curves, steep downhill approaches, and
+high-speed entries into villages and schools. Open map data carries no speed-limit tags on any of
+the 149 audited road segments across our three Odisha corridors, so these hazards are invisible
+on paper. On National Highways a stretch is treated only after repeated deaths make it a black
+spot, and PWDs and District Road Safety Committees have no fast, low-cost way to find dangerous
+sites first and target limited budgets at them.
+
+Theme 01 brief (2024 statistics): rural areas had **70.8% of road deaths**, and over-speeding
+was linked to **about 70% of crashes**.
 
 ## Key results (real runs, offline data)
 
@@ -243,6 +258,7 @@ carriageway.
 - **Town sections:** Inside towns (e.g. NH-26 RSH-002, Koraput), the corridor-default approach speed overstates ΔV; the real hazard there is two-wheeler/pedestrian conflict at a junction-bend. Settlement-aware approach speeds are a planned fix.
 - **Grade QC clamps, it does not measure:** a genuinely >12% hairpin approach is held at 12%
   and flagged `grade_clamped`, so verify those sites on site (or use `--max-grade off`).
+- **Traffic-calming points not fetched:** the Overpass query downloads road ways only, so speed humps and rumble strips mapped as separate OSM points are not seen. A village entry with mapped humps can still be flagged, and '0% traffic_calming' refers to way tags only.
 
 ## Next steps & how to contribute
 
@@ -251,6 +267,29 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next t
 1. **Measured operating speeds:** upstream speeds are still corridor defaults (NH 80 / SH 70 km/h). Add an optional per-segment 85th-percentile speed CSV (spot-speed survey or telematics) that overrides `--upstream-nh/sh` where available, with unit tests.
 2. **Add a new corridor preset:** Add a bounding box + cache in `src/fetch_osm.py` (e.g., another Odisha district SH/NH) and verify with `pytest`.
 3. **Field / Street View signage check:** Update `already_signed` in `data/ground_truth_spotcheck.csv` for any site where existing advance boards or chevrons are confirmed.
+4. **Fetch traffic-calming points:** add `node["traffic_calming"]` to the Overpass query and use it in the village-entry flag, with unit tests.
+
+## Data and components
+
+Everything needed to reproduce the results is committed; no API keys or paid services.
+
+| Data | Files | Source |
+|---|---|---|
+| Highway centrelines, villages, schools, junctions | `data/sample_corridor.json` (NH-55), `data/corridor_rural_sh.json` (SH-65), `data/corridor_ghat_koraput.json` (NH-26) | OpenStreetMap via the Overpass API (cached raw JSON) |
+| Elevation profiles | `data/elevation_nh55.json`, `data/elevation_rural_sh.json`, `data/elevation_ghat_nh26.json` | Open-Meteo Elevation API (SRTM-based DEM) |
+| Ground-truth spot-check labels (20 sites) | `data/ground_truth_spotcheck.csv` | Manual review: Google satellite, Esri World Imagery, Google Street View (Sep 2025) |
+| Annotated spot-check imagery | `docs/spotcheck/*.png` | Esri World Imagery mosaics |
+| Golden regression results | `tests/golden_results.json` | Pinned outputs of the offline runs |
+| Crash-history test fixture | `tests/fixtures/sample_irad_synthetic.csv` | **Synthetic** unit-test data, not real crash records |
+
+Real crash records (iRAD/eDAR exports) are not included; the tool accepts them via
+`--crash-csv` when a district provides them.
+
+**Cost:** the software is **₹0** (MIT licence, open data, 3 Python dependencies) and runs on
+a standard district-office laptop. The countermeasures it recommends carry indicative PWD
+SoR costs (±30%): Medium curve package ₹40,000–₹65,000, village/school entry package
+₹50,000–₹85,000, High-severity curve package ₹75,000–₹1,20,000 (see
+[Outputs](#outputs-outputcorridor)).
 
 ## Data credits
 
@@ -261,6 +300,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions. High-impact next t
 - Countermeasure codes: IRC:67-2022 (road signs), IRC:99-2018 (markings/rumble treatments).
 - Crash Modification Factors: FHWA CMF Clearinghouse and iRAP guidance.
 - Spot-check imagery: Google Maps satellite; Esri World Imagery (`docs/spotcheck/`).
+
+## Demo, pitch and idea submission
+
+- **Demo video (2 min):** https://drive.google.com/drive/folders/1c7eMXaAj4qWAjERb0FwMbpfOvtlCbbVd
+- **Pitch deck:** https://drive.google.com/drive/folders/16q4huvzS2Vf8jhUvDpDK18GFfhIs2Y07
+- **Idea submission (PDF):** https://drive.google.com/drive/folders/1Q1r9PxJ7OgXcojaduOmPt7gKG_NJZKl4
+
+## Team
+
+**Team WizCoders**
+
+| Member | Role | Built |
+|---|---|---|
+| Joseph Jonathan Fernandes | Full-Stack, AI & Algorithm Engineer | Original PoC and CLI (`audit.py`); IRC:73 curve physics and the geometry smoothing pipeline (`src/geometry_physics.py`); hazard detection, risk scoring, CMF budget optimiser and IRC-tagged BoQ (`src/intervention_planner.py`); NH-26 ghat corridor; ground-truth validation (`src/validation.py`, `docs/spotcheck/`); CI workflow |
+| Johann Kayne Pereira | Systems, GIS & Frontend Engineer | OSM and elevation data pipeline and caches (`src/fetch_osm.py`, `src/elevation.py`); direction-aware grades and grade QC; crash-history input (`src/crash_history.py`); outputs: Folium map, KML, PWD brief and run manifest (`src/map_renderer.py`); Power Model impact estimates; test suite and golden regression; demo video and pitch deck |
 
 ## License
 
